@@ -1,6 +1,7 @@
 ﻿using System;
 using BepInEx;
 using HarmonyLib;
+using jcdcdev.Valheim.Core.RPC;
 using Jotunn;
 
 // ReSharper disable InconsistentNaming
@@ -14,6 +15,11 @@ public static class SignUpdateText
     public static void Postfix(Sign __instance)
     {
         Logger.LogDebug("SignUpdateText.Postfix");
+        if (ZNet.instance == null || !ZNet.instance.IsLocalOrClient())
+        {
+            return;
+        }
+
         var view = __instance.m_nview;
         if (view == null || !view.IsValid())
         {

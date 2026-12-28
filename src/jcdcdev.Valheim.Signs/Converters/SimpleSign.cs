@@ -28,7 +28,7 @@ public abstract class SimpleSign : IAmADynamicSign
 
             if (!GetText(sign, input, out var result))
             {
-                SignsPlugin.Instance.Logger.LogError($"Failed to get sign text: {input}");
+                SignsPlugin.Instance.Logger.LogDebug($"Failed to get sign text: {input}");
                 if (string.IsNullOrWhiteSpace(result))
                 {
                     return Constants.ErrorMessage("Failed to get sign text");
@@ -63,7 +63,7 @@ public abstract class SimpleSign : IAmADynamicSign
 
             if (!GetHoverText(sign, input, out var result))
             {
-                SignsPlugin.Instance.Logger.LogError($"Failed to get sign hover text: {input}");
+                SignsPlugin.Instance.Logger.LogDebug($"Failed to get sign hover text: {input}");
                 if (string.IsNullOrWhiteSpace(result))
                 {
                     return Constants.ErrorMessage("Failed to get sign hover text");
