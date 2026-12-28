@@ -43,6 +43,10 @@ on:
         type: string
         description: 'The game of the Nexus Mod'
         required: true
+      nexus-file-id:
+        type: string
+        description: 'The Nexus Mods file ID (from the Files tab)'
+        required: true
       dry-run:
         type: boolean
         description: 'Dry run the release'
@@ -63,8 +67,8 @@ env:
   THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
   NEXUS_MOD_ID: ${{ secrets.NEXUS_MOD_ID }}
   NEXUS_MOD_KEY: ${{ secrets.NEXUS_MOD_KEY }}
-  NEXUS_MOD_SESSION: ${{ secrets.NEXUS_MOD_SESSION }}
   NEXUS_MOD_GAME: ${{ inputs.nexus-mod-game }}
+  NEXUS_FILE_ID: ${{ inputs.nexus-file-id }}
   MOD_ZIP_PATH: "${{ github.workspace }}/mod_zip/${{ inputs.project-name }}-${{ inputs.project-version }}.zip"
   FILE_NAME: "${{ inputs.project-name }}-${{ inputs.project-version }}"
   DRY_RUN: ${{ inputs.dry-run }}
@@ -190,23 +194,88 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            8.0.x
-            6.0.x
-      - name: Install Digitalroot.ModUploader
-        run: dotnet tool install -g Digitalroot.ModUploader
-      - name: Run Digitalroot.ModUploader
-        run: drmu nexusmods upload ${{ env.NEXUS_MOD_ID }} "${{ env.MOD_ZIP_PATH }}" -v "${{ env.MOD_VERSION }}" -f "${{ env.FILE_NAME }}" -t Main -ddwm -dmv -d "${{ env.PROJECT_DESCRIPTION }}" -k "${{ env.NEXUS_MOD_KEY }}" -nmsc "${{ env.NEXUS_MOD_SESSION }}" -g "${{ env.NEXUS_MOD_GAME }}"
-      - uses: GreenTF/upload-thunderstore-package@87a940b1f508ab1a6866eded55a9539afdf09792
-        id: push-to-thunderstore
+          dotnet-version: '6.0.x'
+      - name: Install Thunderstore CLI
+        run: dotnet tool install -g tcli --version 0.2.4
+      - name: Resolve Nexus Mods file ID
+        id: nexus-file
+        shell: bash
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_MOD_KEY }}
+        run: |
+          response=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3/games/${{ env.NEXUS_MOD_GAME }}/mod-file-versions/${{ env.NEXUS_FILE_ID }}")
+          file_id=$(echo "$response" | jq -r '.data.file.id // empty')
+          if [ -z "$file_id" ]; then
+            echo "Could not resolve Nexus Mods file ID for ${{ env.NEXUS_FILE_ID }}: $response" >&2
+            exit 1
+          fi
+          echo "file_id=$file_id" >> "$GITHUB_OUTPUT"
+      - name: Upload to Nexus Mods
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.11
         with:
-          token: ${{ env.THUNDERSTORE_TOKEN }}
-          community: ${{ env.PROJECT_COMMUNITY }}
-          namespace: ${{ env.PROJECT_NAMESPACE }}
-          name: ${{ env.MOD_NAME }}
-          description: ${{ env.PROJECT_DESCRIPTION }}
+          api_key: ${{ env.NEXUS_MOD_KEY }}
+          file_id: ${{ steps.nexus-file.outputs.file_id }}
+          filename: ${{ env.MOD_ZIP_PATH }}
+          display_name: ${{ env.FILE_NAME }}
           version: ${{ env.MOD_VERSION }}
-          path: ${{ env.MOD_PATH }}
-          categories: ${{ env.PROJECT_CATEGORIES }}
-          website: ${{ env.PROJECT_URL }}
-          deps: ${{ env.PROJECT_DEPENDENCIES }}
+          description: ${{ env.PROJECT_DESCRIPTION }}
+          category: main
+          update_mod_version: true
+          mod_id: ${{ env.NEXUS_MOD_ID }}
+          changelog: ${{ steps.changelog.outputs.changelog }}
+      - name: Generate thunderstore.toml
+        shell: pwsh
+        run: |
+          $dependencies = @()
+          foreach ($dependency in "${{ env.PROJECT_DEPENDENCIES }}".Trim() -split '\s+') {
+            if ($dependency -match '^(?<key>.+)-(?<version>\d+\.\d+\.\d+(?:[-+].*)?)$') {
+              $dependencies += "$($Matches.key) = `"$($Matches.version)`""
+            }
+          }
+          $categories = "${{ env.PROJECT_CATEGORIES }}".Trim() -split "`r?`n" |
+            ForEach-Object { $_.Trim() } |
+            Where-Object { $_ } |
+            ForEach-Object { "`"$_`"" }
+          $suffix = "-${{ env.MOD_VERSION }}"
+          $projectFolder = "${{ env.ASSET_NAME }}".Substring(0, "${{ env.ASSET_NAME }}".Length - $suffix.Length)
+          $toml = @"
+          [config]
+          schemaVersion = "0.0.1"
+
+          [package]
+          namespace = "${{ env.PROJECT_NAMESPACE }}"
+          name = "${{ env.MOD_NAME }}"
+          versionNumber = "${{ env.MOD_VERSION }}"
+          description = "${{ env.PROJECT_DESCRIPTION }}"
+          websiteUrl = "${{ env.PROJECT_URL }}"
+          containsNsfwContent = false
+
+          [package.dependencies]
+          $($dependencies -join "`n")
+
+          [build]
+          icon = "./mod/icon.png"
+          readme = "./mod/README.md"
+          outdir = "./thunderstore_build"
+
+          [[build.copy]]
+          source = "./mod/CHANGELOG.md"
+          target = "./CHANGELOG.md"
+
+          [[build.copy]]
+          source = "./mod/$projectFolder"
+          target = "./$projectFolder"
+
+          [publish]
+          repository = "https://thunderstore.io"
+          communities = ["${{ env.PROJECT_COMMUNITY }}"]
+
+          [publish.categories]
+          ${{ env.PROJECT_COMMUNITY }} = [$($categories -join ", ")]
+          "@
+          Set-Content -Path "${{ github.workspace }}/thunderstore.toml" -Value $toml
+          Get-Content "${{ github.workspace }}/thunderstore.toml"
+      - name: Upload to Thunderstore
+        env:
+          TCLI_AUTH_TOKEN: ${{ env.THUNDERSTORE_TOKEN }}
+        run: tcli publish --config-path ./thunderstore.toml

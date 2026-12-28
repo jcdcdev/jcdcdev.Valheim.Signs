@@ -43,4 +43,5 @@ jobs:
       asset-name: ${{ needs.build.outputs.asset-name }}
       project-dependencies: ${{ needs.build.outputs.mod-dependencies }}
       nexus-mod-game: "valheim"
+      nexus-file-id: "19474"
     secrets: inherit
