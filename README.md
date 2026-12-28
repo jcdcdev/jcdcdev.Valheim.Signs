@@ -197,6 +197,20 @@ Displays the (real) time in minutes until the night.
 |--------|--------------------------|------------------------|----------------|
 | `s`    | Adds seconds to the time | `{{nightCountdown s}}` | `02:12`        |
 
+### Current Day
+
+Displays the current in-game day number, useful for tracking days played or days between visits. Also available as `{{daysPlayed}}` or `{{daysPassed}}`.
+
+`{{currentDay}}`
+
+Example output: `8`
+
+#### Options
+
+| Option  | Description       | Example                | Example Output |
+|---------|-------------------|------------------------|----------------|
+| `label` | Adds a day label  | `{{daysPlayed label}}` | `Day 8`        |
+
 ### Smelter/Eitr Content
 
 Displays the contents of the nearest smelter or eitr.
