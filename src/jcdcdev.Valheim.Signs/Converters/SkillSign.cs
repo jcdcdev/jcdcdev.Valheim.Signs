@@ -38,7 +38,7 @@ public class SkillSign : SimpleSign
             withLabel = true;
         }
 
-        var playerId = Player.m_localPlayer?.name;
+        string? playerId = null;
         if (options.Any())
         {
             if (options.Count > 1)
@@ -50,7 +50,7 @@ public class SkillSign : SimpleSign
             playerId = options.First();
         }
 
-        var player = GetPlayer(playerId);
+        var player = string.IsNullOrWhiteSpace(playerId) ? Player.m_localPlayer : GetPlayer(playerId);
         if (player == null)
         {
             output = Constants.ErrorMessage($"Player not found: {playerId}");
