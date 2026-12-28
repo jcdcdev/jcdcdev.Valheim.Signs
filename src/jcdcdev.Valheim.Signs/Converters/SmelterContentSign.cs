@@ -27,18 +27,16 @@ public class SmelterContentSign : SimpleSign
             showLabel = true;
         }
 
-        var dto = SignsPlugin.Instance.Client_GetClosestSmelter(sign.transform.position);
-        if (dto == null)
-        {
-            output = Constants.ErrorMessage($"No smelter found within {SignsPlugin.Instance.SmelterRadius.Value} blocks");
-            return false;
-        }
-
+        var smelterRadius = SignsPlugin.Instance.SmelterRadius.Value;
+        var signPosition = sign.transform.position;
         var smelters = Object.FindObjectsByType<Smelter>(FindObjectsSortMode.InstanceID) ?? Array.Empty<Smelter>();
-        var smelter = smelters.FirstOrDefault(x => x.GetInstanceID() == dto.Id);
+        var smelter = smelters
+            .Where(x => x != null)
+            .OrderBy(x => Vector3.Distance(signPosition, x.transform.position))
+            .FirstOrDefault(x => Vector3.Distance(signPosition, x.transform.position) <= smelterRadius);
         if (smelter == null)
         {
-            output = Constants.ErrorMessage("Smelter Component not found with id: " + dto.Id);
+            output = Constants.ErrorMessage($"No smelter found within {smelterRadius} blocks");
             return false;
         }
 
