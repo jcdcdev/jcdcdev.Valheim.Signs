@@ -9,6 +9,12 @@ public class ComfortSign : SimpleSign
 
     protected override bool GetText(Sign sign, string input, out string? output)
     {
+        if (!PlayerExtensions.TryGetLocalPlayer(out var player) || player == null)
+        {
+            output = null;
+            return false;
+        }
+
         output = player.GetComfortLevel().ToString();
         return true;
     }
