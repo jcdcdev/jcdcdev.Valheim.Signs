@@ -27,7 +27,6 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
     public static readonly bool IsAzuSignsInstalled = Chainloader.PluginInfos.ContainsKey("Azumatt.AzuSigns");
 
     private static readonly List<IAmADynamicSign> DynamicSigns = new();
-    private readonly Dictionary<int, GameObjectDto> _smelters = new();
     public readonly ISimpleRPC DeathLeaderboardUpdateRequest = new DeathLeaderboardUpdateRequest();
     public readonly ISimpleRPC DeathLeaderboardUpdateResponse = new DeathLeaderboardUpdateResponse();
     public readonly ISimpleRPC DeathUpdate = new DeathUpdate();
@@ -380,68 +379,6 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
         }
 
         DeathUpdate.SendToServer(player.GetDeathInfo());
-    }
-
-    public GameObjectDto? Client_GetClosestSmelter(Vector3 position)
-    {
-        if (!ZNet.instance.IsLocalOrClient())
-        {
-            Logger.LogError("GetClosestSmelter called on server.");
-            return null;
-        }
-
-        var smelter = _smelters.Values.OrderBy(x => Vector3.Distance(position, x.Position)).FirstOrDefault();
-        if (smelter == null)
-        {
-            Logger.LogDebug("Smelter not found.");
-            return null;
-        }
-
-        var distance = Vector3.Distance(position, smelter.Position);
-        Logger.LogDebug($"Closest Smelter: {distance} - {smelter.Id}");
-        if (distance > SmelterRadius.Value)
-        {
-            Logger.LogDebug("Smelter is too far away.");
-            return null;
-        }
-
-        return smelter;
-    }
-
-    public List<GameObjectDto> Client_GetAllSmelters()
-    {
-        if (!ZNet.instance.IsLocalOrClient())
-        {
-            Logger.LogWarning("GetSmelters called on server.");
-            return new List<GameObjectDto>();
-        }
-
-        return _smelters.Values.ToList();
-    }
-
-    public void Client_AddSmelter(Smelter smelter)
-    {
-        if (!ZNet.instance.IsLocalOrClient())
-        {
-            Logger.LogWarning("AddSmelter called on server.");
-            return;
-        }
-
-        var id = smelter.GetInstanceID();
-        if (_smelters.ContainsKey(id))
-        {
-            Logger.LogWarning("Smelter already exists.");
-            return;
-        }
-
-        var dto = new GameObjectDto
-        {
-            Id = id,
-            X = smelter.transform.position.x,
-            Y = smelter.transform.position.y,
-            Z = smelter.transform.position.z
-        };
-        _smelters.Add(id, dto);
     }
 
     public void Client_UpdateDeathLeaderboard(PlayerDeathLeaderBoard model) => AddCacheItem(Constants.CacheKeys.DeathLeaderboard, model, TimeSpan.FromSeconds(DeathLeaderboardCacheExpireTime.Value));
