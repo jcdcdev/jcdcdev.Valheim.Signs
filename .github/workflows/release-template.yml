@@ -197,32 +197,59 @@ jobs:
           dotnet-version: '6.0.x'
       - name: Install Thunderstore CLI
         run: dotnet tool install -g tcli --version 0.2.4
-      - name: Resolve Nexus Mods file ID
-        id: nexus-file
+      - name: Resolve Nexus Mods IDs
+        id: nexus
         shell: bash
         env:
           NEXUS_API_KEY: ${{ secrets.NEXUS_MOD_KEY }}
         run: |
-          response=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3/games/${{ env.NEXUS_MOD_GAME }}/mod-file-versions/${{ env.NEXUS_FILE_ID }}")
-          file_id=$(echo "$response" | jq -r '.data.file.id // empty')
+          file_response=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3/games/${{ env.NEXUS_MOD_GAME }}/mod-file-versions/${{ env.NEXUS_FILE_ID }}")
+          file_id=$(echo "$file_response" | jq -r '.data.file.id // empty')
           if [ -z "$file_id" ]; then
-            echo "Could not resolve Nexus Mods file ID for ${{ env.NEXUS_FILE_ID }}: $response" >&2
+            echo "Could not resolve Nexus Mods file ID for ${{ env.NEXUS_FILE_ID }}: $file_response" >&2
             exit 1
           fi
+
+          mod_response=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3/games/${{ env.NEXUS_MOD_GAME }}/mods/${{ env.NEXUS_MOD_ID }}")
+          mod_id=$(echo "$mod_response" | jq -r '.data.id // empty')
+          if [ -z "$mod_id" ]; then
+            echo "Could not resolve Nexus Mods mod ID for ${{ env.NEXUS_MOD_ID }}: $mod_response" >&2
+            exit 1
+          fi
+
+          versions_response=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "https://api.nexusmods.com/v3/mod-files/$file_id/versions")
+          if echo "$versions_response" | jq -e --arg version "${{ env.MOD_VERSION }}" '.data.versions[]? | select(.version == $version)' > /dev/null; then
+            echo "Nexus Mods already has version ${{ env.MOD_VERSION }}; skipping upload"
+            echo "skip_upload=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip_upload=false" >> "$GITHUB_OUTPUT"
+          fi
           echo "file_id=$file_id" >> "$GITHUB_OUTPUT"
+          echo "mod_id=$mod_id" >> "$GITHUB_OUTPUT"
       - name: Upload to Nexus Mods
+        if: steps.nexus.outputs.skip_upload != 'true'
         uses: Nexus-Mods/upload-action@v1.0.0-beta.11
         with:
           api_key: ${{ env.NEXUS_MOD_KEY }}
-          file_id: ${{ steps.nexus-file.outputs.file_id }}
+          file_id: ${{ steps.nexus.outputs.file_id }}
           filename: ${{ env.MOD_ZIP_PATH }}
           display_name: ${{ env.FILE_NAME }}
           version: ${{ env.MOD_VERSION }}
           description: ${{ env.PROJECT_DESCRIPTION }}
           category: main
           update_mod_version: true
-          mod_id: ${{ env.NEXUS_MOD_ID }}
+          mod_id: ${{ steps.nexus.outputs.mod_id }}
           changelog: ${{ steps.changelog.outputs.changelog }}
+      - name: Add Nexus Mods changelog
+        if: steps.nexus.outputs.skip_upload == 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_MOD_KEY }}
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+        run: |
+          payload=$(jq -n --arg version "${{ env.MOD_VERSION }}" --arg changelog "$CHANGELOG" '{version: $version, changelog: $changelog}')
+          curl -fsSL -X POST -H "apikey: $NEXUS_API_KEY" -H "Content-Type: application/json" -d "$payload" "https://api.nexusmods.com/v3/mods/${{ steps.nexus.outputs.mod_id }}/changelogs"
       - name: Generate thunderstore.toml
         shell: pwsh
         run: |
