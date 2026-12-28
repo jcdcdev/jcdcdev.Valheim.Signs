@@ -6,3 +6,4 @@ riderModule.iml
 *.sln.DotSettings.user
 .idea
 /src/packages
+.opencode/
