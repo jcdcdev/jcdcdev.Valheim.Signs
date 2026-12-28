@@ -17,7 +17,7 @@ public class TotalDeaths : SimpleSign
         if (leaderboard == null)
         {
             output = GetLoadingText();
-            return false;
+            return true;
         }
 
         var total = leaderboard.Players.Sum(x => x.GetDeaths());
@@ -37,8 +37,8 @@ public class TotalDeaths : SimpleSign
     private string GetLoadingText()
     {
         var time = DateTime.UtcNow;
-        var loadingText = new string('.', time.Second % 4);
-        return $"{loadingText}";
+        var loadingText = new string('.', (time.Second % 3) + 1);
+        return loadingText;
     }
 
     protected override bool GetHoverText(Sign sign, string input, out string? output)

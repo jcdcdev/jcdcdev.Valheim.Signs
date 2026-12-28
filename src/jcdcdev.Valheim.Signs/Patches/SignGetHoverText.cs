@@ -1,5 +1,6 @@
 ﻿using System;
 using HarmonyLib;
+using jcdcdev.Valheim.Core.RPC;
 using Jotunn;
 
 // ReSharper disable InconsistentNaming
@@ -12,6 +13,11 @@ public static class SignGetHoverText
     public static void Postfix(Sign __instance, ref string __result)
     {
         Logger.LogDebug("SignGetHoverText.Postfix");
+        if (ZNet.instance == null || !ZNet.instance.IsLocalOrClient())
+        {
+            return;
+        }
+
         try
         {
             string originalText;
@@ -29,7 +35,7 @@ public static class SignGetHoverText
 
             if (!SignsPlugin.Instance.Client_GetSignHoverText(__instance, originalText, out var output))
             {
-                Logger.LogWarning("SignGetHoverText.Postfix: No output");
+                Logger.LogDebug("SignGetHoverText.Postfix: No output");
                 return;
             }
 
