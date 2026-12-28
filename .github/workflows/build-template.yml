@@ -29,7 +29,6 @@ on:
 
 env:
     PROJECT_PATH: ${{ github.workspace }}/src/${{ inputs.project-name }}/${{ inputs.project-name }}.csproj
-    JOTUNN_PATH: ${{ github.workspace }}/src/JotunnBuildTask/JotunnBuildTask.csproj
     BUILD_OUTPUT: ${{ github.workspace }}/build-output/
     MOD_OUTPUT: ${{ github.workspace }}/build-output/${{ inputs.project-name }}.dll
     ARTIFACT_PATH: ${{ github.workspace }}/mod/
@@ -140,14 +139,27 @@ jobs:
                     path: ${{ env.VALHEIM_INSTALL }}
                     key: ${{ env.VALHEIM_VERSION }}-${{ env.BEPINEX_URL }}
 
-            -   name: Install SteamCMD
+            -   name: Install DepotDownloader
                 if: steps.cachevalheim.outputs.cache-hit != 'true'
-                uses: CyberAndrii/setup-steamcmd@v1
+                shell: pwsh
+                run: |
+                    $url = "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip"
+                    $zip = "${{ runner.temp }}/DepotDownloader-windows-x64.zip"
+                    $dir = "${{ runner.temp }}/DepotDownloader"
+                    Invoke-WebRequest -Uri $url -OutFile $zip
+                    Expand-Archive -Path $zip -DestinationPath $dir -Force
+                    $exe = Join-Path $dir "DepotDownloader.exe"
+                    Add-Content -Path $env:GITHUB_ENV -Value "DEPOT_DOWNLOADER=$exe"
 
             -   name: Install Valheim
                 if: steps.cachevalheim.outputs.cache-hit != 'true'
+                shell: pwsh
                 run: |
-                    steamcmd +force_install_dir ${{ env.VALHEIM_INSTALL }} +login anonymous +app_update 896660 validate +exit
+                    New-Item -ItemType Directory -Path "${{ env.VALHEIM_INSTALL }}" -Force | Out-Null
+                    & $env:DEPOT_DOWNLOADER -app 896660 -os windows -dir "${{ env.VALHEIM_INSTALL }}"
+                    if ($LASTEXITCODE -ne 0) {
+                        throw "DepotDownloader failed with exit code $LASTEXITCODE"
+                    }
 
             -   name: Install BepInEx
                 if: steps.cachevalheim.outputs.cache-hit != 'true'
@@ -168,7 +180,7 @@ jobs:
                 if: steps.cachevalheim.outputs.cache-hit != 'true'
                 run: |
                     mv ${{ env.VALHEIM_INSTALL }}/valheim_server_Data/ ${{ env.VALHEIM_INSTALL }}/valheim_Data/
-                    $path = "${{ env.VALHEIM_INSTALL }}/valheim_server_Data/Managed/publicized_assemblies"
+                    $path = "${{ env.VALHEIM_INSTALL }}/valheim_Data/Managed/publicized_assemblies"
                     if (Test-Path "$path") {
                       Write-Host "Removing publicized assemblies"
                       Remove-Item "$path" -r
@@ -185,7 +197,6 @@ jobs:
 
             -   name: Restore Packages
                 run: |
-                    nuget restore ${{ env.JOTUNN_PATH }}
                     nuget restore ${{ env.PROJECT_PATH }}
 
             -   name: Set version file
