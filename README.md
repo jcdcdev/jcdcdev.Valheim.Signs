@@ -26,7 +26,7 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 - [Day Percentage](#day-percentage)
 - [Night Countdown](#night-countdown)
 - [Current Day](#current-day)
-- [Days Since Placed](#days-since-placed)
+- [Sign Age](#sign-age)
 - [Placed Day](#placed-day)
 - [Smelter/Eitr Content](#smeltereitr-content)
 - [Storage Content](#storage-content)
@@ -216,21 +216,19 @@ Example output: `8`
 |---------|------------------|------------------------|----------------|
 | `label` | Adds a day label | `{{currentDay label}}` | `Day 8`        |
 
-### Days Since Placed
+### Sign Age
 
 Displays the number of in-game days since the sign was placed, useful for tracking time between visits. The placement time is kept if the sign text is changed later.
 
-`{{daysSincePlaced}}`
+`{{signAge}}`
 
 Example output: `3`
 
-![In game screenshot of the Days Since Placed sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/days-since-placed.png)
+![In game screenshot of the Sign Age sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/sign-age.png)
 
-#### Options
-
-| Option  | Description      | Example                     | Example Output |
-|---------|------------------|-----------------------------|----------------|
-| `label` | Adds a day label | `{{daysSincePlaced label}}` | `3 days`       |
+| Option  | Description      | Example             | Example Output |
+|---------|------------------|---------------------|----------------|
+| `label` | Adds a day label | `{{signAge label}}` | `3 days`       |
 
 ### Placed Day
 

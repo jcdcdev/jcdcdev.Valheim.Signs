@@ -3,9 +3,9 @@ using System.Linq;
 
 namespace jcdcdev.Valheim.Signs.Converters;
 
-public class DaysSincePlacedSign : SimpleSign
+public class SignAgeSign : SimpleSign
 {
-    protected override string Tag => "daysSincePlaced";
+    protected override string Tag => "signAge";
 
     protected override bool GetText(Sign sign, string input, out string? output)
     {
@@ -30,7 +30,7 @@ public class DaysSincePlacedSign : SimpleSign
 
     protected override bool GetHoverText(Sign sign, string input, out string? output)
     {
-        output = "Days Since Placed";
+        output = "Sign Age";
         return true;
     }
 }
