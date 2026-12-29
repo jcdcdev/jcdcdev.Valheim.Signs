@@ -2,6 +2,7 @@
 using BepInEx;
 using HarmonyLib;
 using jcdcdev.Valheim.Core.RPC;
+using jcdcdev.Valheim.Signs.Converters;
 using Jotunn;
 
 // ReSharper disable InconsistentNaming
@@ -31,6 +32,7 @@ public static class SignUpdateText
         {
             view.ClaimOwnership();
             var zdo = view.GetZDO();
+            PlacedTime.Ensure(__instance);
             var text = GetSignText(__instance, zdo);
             if (!SignsPlugin.Instance.Client_GetSignText(__instance, text, out var output))
             {

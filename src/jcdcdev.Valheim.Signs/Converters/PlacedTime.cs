@@ -10,6 +10,25 @@ internal static class PlacedTime
 
     public static float Now => TimeExtensions.CurrentDay + TimeExtensions.SmoothDayFraction;
 
+    public static void Ensure(Sign sign)
+    {
+        var zdo = sign.GetComponent<ZNetView>()?.GetZDO();
+        if (zdo == null)
+        {
+            return;
+        }
+
+        if (zdo.GetFloat(Key, -1f) < 0f)
+        {
+            zdo.Set(Key, Now);
+        }
+
+        if (zdo.GetLong(TimestampKey, 0L) <= 0L)
+        {
+            zdo.Set(TimestampKey, DateTime.UtcNow.Ticks);
+        }
+    }
+
     public static bool TryGet(Sign sign, out float placedTime, out DateTime timestamp)
     {
         placedTime = 0f;
@@ -20,20 +39,9 @@ internal static class PlacedTime
             return false;
         }
 
-        placedTime = zdo.GetFloat(Key, -1f);
-        var ticks = zdo.GetLong(TimestampKey, 0L);
-        if (placedTime < 0f)
-        {
-            placedTime = Now;
-            zdo.Set(Key, placedTime);
-        }
-
-        if (ticks <= 0L)
-        {
-            ticks = DateTime.UtcNow.Ticks;
-            zdo.Set(TimestampKey, ticks);
-        }
-
+        Ensure(sign);
+        placedTime = zdo.GetFloat(Key, Now);
+        var ticks = zdo.GetLong(TimestampKey, DateTime.UtcNow.Ticks);
         timestamp = new DateTime(ticks, DateTimeKind.Utc).ToLocalTime();
         return true;
     }

@@ -218,7 +218,7 @@ Example output: `8`
 
 ### Days Since Placed
 
-Displays the number of in-game days since the sign was placed, useful for tracking time between visits.
+Displays the number of in-game days since the sign was placed, useful for tracking time between visits. The placement time is kept if the sign text is changed later.
 
 `{{daysSincePlaced}}`
 
@@ -234,7 +234,7 @@ Example output: `3`
 
 ### Placed Day
 
-Displays the in-game day when the sign was placed. Supports the same date and time formatters as [Actual Time](#actual-time).
+Displays the in-game day when the sign was placed. Supports the same date and time formatters as [Actual Time](#actual-time). The placement day and timestamp are kept if the sign text is changed later.
 
 `{{placedDay}}`
 
