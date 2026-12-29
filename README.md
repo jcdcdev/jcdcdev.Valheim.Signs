@@ -25,6 +25,9 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 - [Actual Time](#actual-time)
 - [Day Percentage](#day-percentage)
 - [Night Countdown](#night-countdown)
+- [Current Day](#current-day)
+- [Days Since Placed](#days-since-placed)
+- [Placed Day](#placed-day)
 - [Smelter/Eitr Content](#smeltereitr-content)
 - [Storage Content](#storage-content)
 
@@ -199,31 +202,51 @@ Displays the (real) time in minutes until the night.
 
 ### Current Day
 
-Displays the current in-game day number, useful for tracking days played or days between visits. Also available as `{{daysPlayed}}` or `{{daysPassed}}`.
+Displays the current in-game day number.
 
 `{{currentDay}}`
 
 Example output: `8`
 
+![In game screenshot of the Current Day sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/current-day.png)
+
 #### Options
 
-| Option  | Description       | Example                | Example Output |
-|---------|-------------------|------------------------|----------------|
-| `label` | Adds a day label  | `{{daysPlayed label}}` | `Day 8`        |
+| Option  | Description      | Example                | Example Output |
+|---------|------------------|------------------------|----------------|
+| `label` | Adds a day label | `{{currentDay label}}` | `Day 8`        |
 
 ### Days Since Placed
 
-Displays the number of in-game days since the sign was placed, useful for tracking time between visits. Also available as `{{timeSincePlaced}}`.
+Displays the number of in-game days since the sign was placed, useful for tracking time between visits.
 
 `{{daysSincePlaced}}`
 
 Example output: `3`
 
+![In game screenshot of the Days Since Placed sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/days-since-placed.png)
+
 #### Options
 
-| Option  | Description              | Example                     | Example Output |
-|---------|--------------------------|-----------------------------|----------------|
-| `label` | Adds a day label         | `{{daysSincePlaced label}}` | `3 days`       |
+| Option  | Description      | Example                     | Example Output            |
+|---------|------------------|-----------------------------|---------------------------|
+| `label` | Adds a day label | `{{daysSincePlaced label}}` | `3 days`<br/>on two lines |
+
+### Placed Day
+
+Displays the in-game day when the sign was placed.
+
+`{{placedDay}}`
+
+Example output: `3`
+
+![In game screenshot of the Placed Day sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/placed-day.png)
+
+#### Options
+
+| Option  | Description      | Example               | Example Output |
+|---------|------------------|-----------------------|----------------|
+| `label` | Adds a day label | `{{placedDay label}}` | `Day 3`        |
 
 ### Smelter/Eitr Content
 

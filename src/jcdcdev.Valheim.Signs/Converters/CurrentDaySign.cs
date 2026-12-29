@@ -7,9 +7,6 @@ public class CurrentDaySign : SimpleSign
 {
     protected override string Tag => "currentDay";
 
-    public override bool CanConvert(Sign sign, string input) =>
-        base.CanConvert(sign, input) || input.StartsWithInvariant("daysPlayed") || input.StartsWithInvariant("daysPassed");
-
     protected override bool GetText(Sign sign, string input, out string? output)
     {
         var options = GetOptions(input);
@@ -20,7 +17,7 @@ public class CurrentDaySign : SimpleSign
 
     protected override bool GetHoverText(Sign sign, string input, out string? output)
     {
-        output = input.StartsWithInvariant("daysPlayed") || input.StartsWithInvariant("daysPassed") ? "Days Played" : "Current Day";
+        output = "Current Day";
         return true;
     }
 }
