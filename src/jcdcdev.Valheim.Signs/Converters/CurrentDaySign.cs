@@ -1,4 +1,5 @@
-﻿using jcdcdev.Valheim.Core.Extensions;
+﻿using System.Linq;
+using jcdcdev.Valheim.Core.Extensions;
 
 namespace jcdcdev.Valheim.Signs.Converters;
 
@@ -6,10 +7,11 @@ public class CurrentDaySign : SimpleSign
 {
     protected override string Tag => "currentDay";
 
-
     protected override bool GetText(Sign sign, string input, out string? output)
     {
-        output = TimeExtensions.CurrentDay.ToString();
+        var options = GetOptions(input);
+        var withLabel = options.Any(x => x == "label");
+        output = withLabel ? $"Day {TimeExtensions.CurrentDay}" : TimeExtensions.CurrentDay.ToString();
         return true;
     }
 

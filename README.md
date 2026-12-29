@@ -25,6 +25,9 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 - [Actual Time](#actual-time)
 - [Day Percentage](#day-percentage)
 - [Night Countdown](#night-countdown)
+- [Current Day](#current-day)
+- [Sign Age](#sign-age)
+- [Placed Day](#placed-day)
 - [Smelter/Eitr Content](#smeltereitr-content)
 - [Storage Content](#storage-content)
 
@@ -196,6 +199,58 @@ Displays the (real) time in minutes until the night.
 | Option | Description              | Example                | Example Output |
 |--------|--------------------------|------------------------|----------------|
 | `s`    | Adds seconds to the time | `{{nightCountdown s}}` | `02:12`        |
+
+### Current Day
+
+Displays the current in-game day number.
+
+`{{currentDay}}`
+
+Example output: `8`
+
+![In game screenshot of the Current Day sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/current-day.png)
+
+#### Options
+
+| Option  | Description      | Example                | Example Output |
+|---------|------------------|------------------------|----------------|
+| `label` | Adds a day label | `{{currentDay label}}` | `Day 8`        |
+
+### Sign Age
+
+Displays the number of in-game days since the sign was placed, useful for tracking time between visits. The placement time is kept if the sign text is changed later.
+
+`{{signAge}}`
+
+Example output: `3`
+
+![In game screenshot of the Sign Age sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/sign-age.png)
+
+| Option  | Description      | Example             | Example Output |
+|---------|------------------|---------------------|----------------|
+| `label` | Adds a day label | `{{signAge label}}` | `3 days`       |
+
+### Placed Day
+
+Displays the in-game day when the sign was placed. Supports the same date and time formatters as [Actual Time](#actual-time). The placement day and timestamp are kept if the sign text is changed later.
+
+`{{placedDay}}`
+
+Example output: `3`
+
+![In game screenshot of the Placed Day sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/placed-day.png)
+![In game screenshot of the Placed Day with timestamp](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/placed-day-options.png)
+
+#### Options
+
+| Option  | Description                | Example               | Example Output           |
+|---------|----------------------------|-----------------------|--------------------------|
+| `label` | Adds a day label           | `{{placedDay label}}` | `Day 3`                  |
+| `12`    | Outputs in 12 hour format  | `{{placedDay 12}}`    | `6:03 PM`                |
+| `s`     | Adds seconds to the time   | `{{placedDay s}}`     | `18:03:02`               |
+| `f`     | Outputs full date and time | `{{placedDay f}}`     | `29 December 2026 18:03` |
+| `g`     | Outputs date and time      | `{{placedDay g}}`     | `29/12/2026 18:03`       |
+| `emoji` | Outputs as an emoji        | `{{placedDay emoji}}` | `🕕`                      |
 
 ### Smelter/Eitr Content
 
