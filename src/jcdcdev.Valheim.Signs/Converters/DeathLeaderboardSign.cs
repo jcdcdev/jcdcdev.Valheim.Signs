@@ -15,13 +15,6 @@ public class DeathLeaderboardSign : SimpleSign
         for (var i = 0; i < options.Count; i++)
         {
             var option = options[i];
-            if (option == "start" && i + 1 < options.Count && int.TryParse(options[i + 1], out var startValue))
-            {
-                start = Math.Max(1, startValue);
-                i++;
-                continue;
-            }
-
             if (!int.TryParse(option, out var result))
             {
                 continue;
