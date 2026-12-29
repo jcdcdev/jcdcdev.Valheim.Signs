@@ -9,7 +9,7 @@ public class DaysSincePlacedSign : SimpleSign
 
     protected override bool GetText(Sign sign, string input, out string? output)
     {
-        if (!PlacedTime.TryGet(sign, out var placed))
+        if (!PlacedTime.TryGet(sign, out var placed, out _))
         {
             output = null;
             return false;
