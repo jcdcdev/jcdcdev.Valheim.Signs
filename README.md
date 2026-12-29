@@ -211,6 +211,20 @@ Example output: `8`
 |---------|-------------------|------------------------|----------------|
 | `label` | Adds a day label  | `{{daysPlayed label}}` | `Day 8`        |
 
+### Days Since Placed
+
+Displays the number of in-game days since the sign was placed, useful for tracking time between visits. Also available as `{{timeSincePlaced}}`.
+
+`{{daysSincePlaced}}`
+
+Example output: `3`
+
+#### Options
+
+| Option  | Description              | Example                     | Example Output |
+|---------|--------------------------|-----------------------------|----------------|
+| `label` | Adds a day label         | `{{daysSincePlaced label}}` | `3 days`       |
+
 ### Smelter/Eitr Content
 
 Displays the contents of the nearest smelter or eitr.
