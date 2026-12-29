@@ -228,9 +228,9 @@ Example output: `3`
 
 #### Options
 
-| Option  | Description      | Example                     | Example Output            |
-|---------|------------------|-----------------------------|---------------------------|
-| `label` | Adds a day label | `{{daysSincePlaced label}}` | `3 days`<br/>on two lines |
+| Option  | Description      | Example                     | Example Output |
+|---------|------------------|-----------------------------|----------------|
+| `label` | Adds a day label | `{{daysSincePlaced label}}` | `3 days`       |
 
 ### Placed Day
 

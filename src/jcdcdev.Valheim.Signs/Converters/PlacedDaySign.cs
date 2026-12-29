@@ -12,7 +12,7 @@ public class PlacedDaySign : SimpleSign
 
     protected override bool GetText(Sign sign, string input, out string? output)
     {
-        if (!PlacedTime.TryGet(sign, out var placed, out var placedAt))
+        if (!PlacedTime.TryGet(sign, out var placedDay, out _, out var placedAt))
         {
             output = null;
             return false;
@@ -31,8 +31,7 @@ public class PlacedDaySign : SimpleSign
             return true;
         }
 
-        var day = (int)Math.Floor(placed);
-        output = options.Any(x => x == "label") ? $"Day {day}" : day.ToString();
+        output = options.Any(x => x == "label") ? $"Day {placedDay}" : placedDay.ToString();
         return true;
     }
 

@@ -9,17 +9,18 @@ public class DaysSincePlacedSign : SimpleSign
 
     protected override bool GetText(Sign sign, string input, out string? output)
     {
-        if (!PlacedTime.TryGet(sign, out var placed, out _))
+        if (!PlacedTime.TryGet(sign, out var placedDay, out var placedFraction, out _))
         {
             output = null;
             return false;
         }
 
-        var days = (int)Math.Floor(Math.Max(0f, PlacedTime.Now - placed));
+        var elapsed = Math.Max(0d, PlacedTime.Now - (placedDay + (double)placedFraction));
+        var days = (int)Math.Floor(elapsed + 1e-6);
         var options = GetOptions(input);
         if (options.Any(x => x == "label"))
         {
-            output = days == 1 ? "1\nday" : $"{days}\ndays";
+            output = days == 1 ? "1  day" : $"{days}  days";
             return true;
         }
 
