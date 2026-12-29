@@ -1,4 +1,6 @@
-﻿namespace jcdcdev.Valheim.Signs.Converters;
+﻿using System;
+
+namespace jcdcdev.Valheim.Signs.Converters;
 
 public class DeathLeaderboardSign : SimpleSign
 {
@@ -7,20 +9,31 @@ public class DeathLeaderboardSign : SimpleSign
     protected override bool GetText(Sign sign, string input, out string? output)
     {
         var take = 3;
+        var start = 1;
+        var numberIndex = 0;
         var options = GetOptions(input);
-        foreach (var option in options)
+        for (var i = 0; i < options.Count; i++)
         {
+            var option = options[i];
             if (!int.TryParse(option, out var result))
             {
                 continue;
             }
 
-            take = result;
-            break;
+            if (numberIndex == 0)
+            {
+                take = result;
+            }
+            else if (numberIndex == 1)
+            {
+                start = Math.Max(1, result);
+            }
+
+            numberIndex++;
         }
 
         var model = SignsPlugin.Instance.Client_GetOrRequestDeathLeaderboard();
-        output = model?.GetSignText(take);
+        output = model?.GetSignText(take, start - 1);
         return true;
     }
 
