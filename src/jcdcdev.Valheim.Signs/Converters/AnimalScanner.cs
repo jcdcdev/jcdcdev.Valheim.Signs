@@ -26,8 +26,45 @@ public static class AnimalScanner
 
     public static List<TamedAnimal> FindTamedNearby(Vector3 position, int radius, IReadOnlyCollection<string> species)
     {
-        EnsureOffspringLookup();
         var clampedRadius = ClampRadius(radius);
+        return FindTamed(position, clampedRadius, species);
+    }
+
+    public static List<TamedAnimal> FindAllTamed(IReadOnlyCollection<string> species)
+    {
+        return FindTamed(null, 0f, species);
+    }
+
+    public static BreedingSettings GetBreedingSettings(string speciesName)
+    {
+        var settings = new BreedingSettings { MaxCreatures = 4, TotalCheckRange = 10f };
+        if (string.IsNullOrWhiteSpace(speciesName) || ZNetScene.instance == null)
+        {
+            return settings;
+        }
+
+        var prefab = ZNetScene.instance.GetPrefab(speciesName);
+        if (prefab == null)
+        {
+            prefab = ZNetScene.instance.m_prefabs.FirstOrDefault(p =>
+                p != null &&
+                p.GetComponent<Procreation>() != null &&
+                MatchesSpecies(p.name, p.name, p.name, new[] { speciesName }));
+        }
+
+        var procreation = prefab?.GetComponent<Procreation>();
+        if (procreation != null)
+        {
+            settings.MaxCreatures = Math.Max(1, procreation.m_maxCreatures);
+            settings.TotalCheckRange = Math.Max(1f, procreation.m_totalCheckRange);
+        }
+
+        return settings;
+    }
+
+    private static List<TamedAnimal> FindTamed(Vector3? position, float radius, IReadOnlyCollection<string> species)
+    {
+        EnsureOffspringLookup();
         var results = new List<TamedAnimal>();
         foreach (var character in UnityEngine.Object.FindObjectsByType<Character>(FindObjectsSortMode.InstanceID))
         {
@@ -43,7 +80,8 @@ public static class AnimalScanner
                 continue;
             }
 
-            if (Vector3.Distance(position, character.transform.position) > clampedRadius)
+            var distance = position.HasValue ? Vector3.Distance(position.Value, character.transform.position) : 0f;
+            if (position.HasValue && distance > radius)
             {
                 continue;
             }
@@ -65,11 +103,12 @@ public static class AnimalScanner
                 PrefabName = prefabName,
                 SpeciesName = speciesName,
                 DisplayName = localizedName,
-                IsOffspring = isOffspring
+                IsOffspring = isOffspring,
+                Distance = distance
             });
         }
 
-        return results.OrderBy(x => Vector3.Distance(position, x.Character.transform.position)).ToList();
+        return results.OrderBy(x => x.Distance).ToList();
     }
 
     private static void EnsureOffspringLookup()
@@ -145,5 +184,12 @@ public static class AnimalScanner
         public string SpeciesName { get; set; } = string.Empty;
         public string DisplayName { get; set; } = string.Empty;
         public bool IsOffspring { get; set; }
+        public float Distance { get; set; }
+    }
+
+    public sealed class BreedingSettings
+    {
+        public int MaxCreatures { get; set; }
+        public float TotalCheckRange { get; set; }
     }
 }
