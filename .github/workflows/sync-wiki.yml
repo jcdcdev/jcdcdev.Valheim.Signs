@@ -139,7 +139,7 @@ jobs:
           function Render-Page($Page) {
             $script:CurrentDir = Split-Path -Parent $Page.Path
             $evaluator = [Text.RegularExpressions.MatchEvaluator]{ param($match) Convert-Link $match }
-            [regex]::Replace($Page.Body, '(!?\[[^\]]*\]\()([^)\s]+)(\))', $evaluator)
+            [regex]::Replace($Page.Body, '(!?\[[^\]]*\]\()([^)\s]+)(\))', $evaluator).Trim()
           }
 
           $created = [Collections.Generic.List[string]]::new()
