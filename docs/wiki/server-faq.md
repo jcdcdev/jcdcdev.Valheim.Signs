@@ -40,6 +40,8 @@ Animal signs only count loaded animals within their search radius. `{{animalLimi
 
 Report bugs on [GitHub](https://github.com/jcdcdev/jcdcdev.Valheim.Signs/issues/new?template=bug.yml) and request new signs using the [sign request form](https://github.com/jcdcdev/jcdcdev.Valheim.Signs/issues/new?template=sign_request.yml).
 
+In game, type `/suggest <what the sign should show>` in chat to open a pre-filled sign request on GitHub. You can also use `/suggest <sign name>: <what it should show>` to prefill the sign name separately.
+
 ## Where can I see examples?
 
 See the [Showcase](showcase.md) page for screenshots of signs in use and the [Hover Mode](hover-mode.md) guide for search area rings and target highlights.
