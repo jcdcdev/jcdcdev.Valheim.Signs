@@ -35,6 +35,7 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
     public ConfigEntry<int> ItemsMaxRadius = null!;
     public ConfigEntry<int> SmelterCacheExpireTime = null!;
     public ConfigEntry<int> SmelterRadius = null!;
+    public ConfigEntry<HoverHighlightMode> HoverMode = null!;
     private string DeathLeaderboardPath => $"{ConfigBasePath}death-leaderboard.json";
 
     protected override string PluginId => Constants.PluginId;
@@ -56,6 +57,9 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
         ItemsCacheExpireTime = Config.Bind("Items", "CacheExpireTime", 30, new ConfigDescription("The time in seconds to cache item counts on clients", null, adminOnly));
         DeathLeaderboardCacheExpireTime =
             Config.Bind("DeathLeaderboard", "CacheExpireTime", 30, new ConfigDescription("The time in seconds to cache the death leaderboard on clients", null, adminOnly));
+        HoverMode = Config.Bind("Hover", "Mode", HoverHighlightMode.Always,
+            new ConfigDescription("When to show hover rings and target highlights: Always, Hammer or Off"));
+        gameObject.AddComponent<HoverHammerDetector>();
         AddSigns();
         EnsureLeaderboardFileExists();
     }
@@ -232,6 +236,69 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
         return output != originalText;
     }
 
+    private static void ShowHoverVisual(IAmADynamicSign converter, Sign sign, string input)
+    {
+        if (converter is ISignHoverArea area && area.TryGetHoverArea(sign, input, out var center, out var radius))
+        {
+            HoverRing.Show(center, radius);
+        }
+
+        if (converter is ISignHoverTargets hoverTargets)
+        {
+            HoverTargets.Show(hoverTargets.GetHoverTargets(sign, input));
+        }
+    }
+
+    public string GetSignOriginalText(Sign sign)
+    {
+        var view = sign.m_nview;
+        if (view == null || !view.IsValid())
+        {
+            return string.Empty;
+        }
+
+        var zdo = view.GetZDO();
+        var text = zdo.GetString("text");
+        if (IsAzuSignsInstalled)
+        {
+            var newText = zdo.GetString("newText");
+            if (!newText.IsNullOrWhiteSpace())
+            {
+                text = newText;
+            }
+        }
+
+        return text ?? string.Empty;
+    }
+
+    public void ShowHoverVisualsForSign(Sign sign, string originalText)
+    {
+        foreach (var originalValue in Client_GetTokenValue(originalText))
+        {
+            var converter = DynamicSigns.FirstOrDefault(x => x.CanConvert(sign, originalValue));
+            if (converter != null)
+            {
+                ShowHoverVisual(converter, sign, originalValue);
+            }
+        }
+    }
+
+    private bool ShouldShowHoverVisuals()
+    {
+        switch (HoverMode.Value)
+        {
+            case HoverHighlightMode.Always:
+                return true;
+            case HoverHighlightMode.Off:
+                return false;
+            case HoverHighlightMode.Hammer:
+                var item = Player.m_localPlayer?.RightItem;
+                return item != null && item.m_shared != null && item.m_shared.m_name == "$item_hammer";
+            default:
+                return true;
+        }
+    }
+
     private bool TryGetSignHoverText(Sign sign, string? originalValue, out string? hover)
     {
         hover = null;
@@ -253,6 +320,11 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
         {
             Logger.LogDebug("No hover text found.");
             return false;
+        }
+
+        if (ShouldShowHoverVisuals())
+        {
+            ShowHoverVisual(converter, sign, originalValue);
         }
 
         hover = result;

@@ -288,6 +288,18 @@ Displays the contents of storage such as chests.
 | `search_radius` | The search radius for the sign to find storage objects<br/>Defaults to the nearest storage object if left blank or < 1 | `{{items iron 5}}`    | `IRON: 10`                  |
 | `item_name`     | Only displays the specified item name (supports multiple names)                                                        | `{{items wood iron}}` | `WOOD: 150` <br> `IRON: 20` |
 
+## Hover highlights
+
+When hovering a supported sign, the mod can show a search radius ring and highlight the selected storage or smelter. Configure this in `BepInEx/config/jcdcdev.Valheim.Signs.cfg` under `[Hover]`.
+
+| Mode | Description |
+|------|-------------|
+| `Always` | Show the area ring and target highlight whenever you hover a supported sign. This is the default. |
+| `Hammer` | Only show the area ring and target highlight while holding the Hammer and aiming at a supported sign. |
+| `Off` | Never show the area ring or target highlight. |
+
+See [Hover mode](docs/hover-mode.md) for screenshots and examples of each mode.
+
 ## Installation
 
 This mod **must** be installed on the server and all clients to work.
