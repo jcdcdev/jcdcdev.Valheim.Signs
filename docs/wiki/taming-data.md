@@ -8,19 +8,19 @@ Displays taming information for the nearest animal, including whether it is tame
 
 `{{taming}}` highlights the nearest untamed boar and shows its taming progress:
 
-![Taming Data sign with an untamed boar highlighted](./taming-data-boar.png)
+![Taming Data sign with an untamed boar highlighted](../taming-data-boar.png)
 
 `{{taming 10 wolf}}` filters to wolves and highlights the nearest wolf:
 
-![Taming Data sign with an untamed wolf highlighted](./taming-data-wolf.png)
+![Taming Data sign with an untamed wolf highlighted](../taming-data-wolf.png)
 
 A hungry boar shows the `HUNGRY` status. Taming is paused, so progress and the timer are not shown:
 
-![Taming Data sign with a hungry boar highlighted](./taming-data-hungry-paused.png)
+![Taming Data sign with a hungry boar highlighted](../taming-data-hungry-paused.png)
 
 A frightened boar shows the `FRIGHTENED` status. Taming is paused, so progress and the timer are not shown:
 
-![Taming Data sign with a frightened boar highlighted](./taming-data-frightened-paused.png)
+![Taming Data sign with a frightened boar highlighted](../taming-data-frightened-paused.png)
 
 ## Options
 

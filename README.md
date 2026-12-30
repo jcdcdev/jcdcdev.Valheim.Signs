@@ -317,7 +317,7 @@ Displays taming information for the nearest animal, including its status, taming
 
 ![In game screenshot of the Taming Data sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/taming.png)
 
-See [Taming Data](docs/taming-data.md) for screenshots with animals, status details and more examples.
+See the [wiki](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/) for Taming Data screenshots, status details and more examples.
 
 | Option   | Description                                                        | Example              | Example Output                     |
 |----------|--------------------------------------------------------------------|----------------------|------------------------------------|
@@ -352,7 +352,7 @@ When hovering a supported sign, the mod can show a search radius ring and highli
 | `Hammer` | Only show the area ring and target highlight while holding the Hammer and aiming at a supported sign. |
 | `Off` | Never show the area ring or target highlight. |
 
-See [Hover mode](docs/hover-mode.md) for screenshots and examples of each mode.
+See the [wiki](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/) for screenshots and examples of each Hover mode.
 
 ## Installation
 
