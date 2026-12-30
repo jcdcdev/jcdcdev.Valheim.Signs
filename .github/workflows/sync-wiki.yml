@@ -1,0 +1,177 @@
+name: '📚 Sync Thunderstore wiki'
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'README.md'
+      - 'docs/wiki/**'
+      - '.github/workflows/sync-wiki.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-thunderstore-wiki
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync wiki pages
+        shell: pwsh
+        env:
+          THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          THUNDERSTORE_NAMESPACE: ${{ vars.THUNDERSTORE_NAMESPACE }}
+          THUNDERSTORE_PACKAGE: ${{ vars.THUNDERSTORE_PACKAGE }}
+          THUNDERSTORE_COMMUNITY: ${{ vars.THUNDERSTORE_COMMUNITY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $api = 'https://thunderstore.io'
+          $namespace = $env:THUNDERSTORE_NAMESPACE
+          $package = $env:THUNDERSTORE_PACKAGE
+          $community = $env:THUNDERSTORE_COMMUNITY
+          $repo = $env:GITHUB_REPOSITORY
+          $branch = $env:DEFAULT_BRANCH
+          $token = $env:THUNDERSTORE_TOKEN
+          $required = @{
+            THUNDERSTORE_TOKEN = $token
+            THUNDERSTORE_NAMESPACE = $namespace
+            THUNDERSTORE_PACKAGE = $package
+            THUNDERSTORE_COMMUNITY = $community
+            GITHUB_REPOSITORY = $repo
+            DEFAULT_BRANCH = $branch
+          }
+          $missing = $required.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object Key
+          if ($missing) { throw "Missing required environment variables: $($missing -join ', ')" }
+          $wikiApi = "$api/api/experimental/package/$namespace/$package/wiki/"
+
+          $headers = @{ Accept = 'application/json'; 'User-Agent' = 'jcdcdev-valheim-signs-wiki-sync'; Authorization = "Bearer $token" }
+          $repoRoot = (Get-Location).Path
+
+          function Get-Slug([string]$Text) {
+            $ascii = $Text.Normalize([Text.NormalizationForm]::FormKD) -replace '[^\x00-\x7F]', ''
+            ($ascii.ToLowerInvariant() -replace '[^\w\s-]', '' -replace '[-\s]+', '-').Trim('-_')
+          }
+
+          function Read-Page([string]$Path, [string]$TitleOverride) {
+            $text = [IO.File]::ReadAllText($Path).Replace("`r`n", "`n")
+            $match = [regex]::Match($text, '^#[ \t]+(.+?)[ \t]*$', [Text.RegularExpressions.RegexOptions]::Multiline)
+            if (-not $match.Success -or $text.Substring(0, $match.Index).Trim()) { throw "$Path must start with an H1 page title" }
+            $title = if ($TitleOverride) { $TitleOverride } else { $match.Groups[1].Value.Trim() }
+            [pscustomobject]@{
+              Path = $Path
+              RepoPath = ([IO.Path]::GetRelativePath($repoRoot, $Path) -replace '\\', '/')
+              Title = $title
+              Body = $text.Substring($match.Index + $match.Length).TrimStart([char]"`n")
+              Slug = Get-Slug $title
+            }
+          }
+
+          $pages = @(
+            Read-Page (Join-Path $repoRoot 'README.md') 'About'
+            Get-ChildItem (Join-Path $repoRoot 'docs/wiki/*.md') | ForEach-Object { Read-Page $_.FullName }
+          ) | Sort-Object Slug
+          $pagesByRepoPath = @{}
+          $pages | ForEach-Object { $pagesByRepoPath[$_.RepoPath] = $_ }
+
+          function Invoke-WikiApi([string]$Method, [string]$Url, $Body = $null, [switch]$AllowNotFound) {
+            $params = @{ Method = $Method; Uri = $Url; Headers = $headers; TimeoutSec = 30 }
+            if ($null -ne $Body) {
+              $params.ContentType = 'application/json'
+              $params.Body = ($Body | ConvertTo-Json -Compress)
+            }
+            try {
+              Invoke-RestMethod @params
+            } catch {
+              if ($AllowNotFound -and $_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) { return $null }
+              throw
+            }
+          }
+
+          function Get-PageWebUrl([string]$Slug) {
+            "$api/c/$community/p/$namespace/$package/wiki/$Slug/"
+          }
+
+          $wiki = Invoke-WikiApi GET $wikiApi -AllowNotFound
+          $remote = @{}
+          if ($wiki) {
+            foreach ($summary in $wiki.pages) {
+              $remotePage = Invoke-WikiApi GET "$api/api/experimental/wiki/page/$($summary.id)/" -AllowNotFound
+              if ($remotePage) { $remote[$remotePage.title.ToLowerInvariant()] = $remotePage }
+            }
+          }
+
+          $pageUrls = @{}
+          foreach ($page in $pages) {
+            $key = $page.Title.ToLowerInvariant()
+            if ($remote.ContainsKey($key)) { $pageUrls[$page.RepoPath] = Get-PageWebUrl $remote[$key].slug }
+          }
+
+          $script:RepoRoot = $repoRoot
+          $script:PagesByRepoPath = $pagesByRepoPath
+          $script:PageUrls = $pageUrls
+
+          function Convert-Link($Match) {
+            $prefix = $Match.Groups[1].Value
+            $target = $Match.Groups[2].Value
+            $suffix = $Match.Groups[3].Value
+            if (-not $target -or $target -match '^(https?://|mailto:|#|/)') { return $Match.Value }
+            $parts = $target -split '#', 2
+            $resolved = [IO.Path]::GetFullPath((Join-Path $script:CurrentDir ([Uri]::UnescapeDataString($parts[0]))))
+            $repoPath = ([IO.Path]::GetRelativePath($script:RepoRoot, $resolved) -replace '\\', '/')
+            $anchor = if ($parts.Length -gt 1) { '#' + $parts[1] } else { '' }
+            if ($script:PagesByRepoPath.ContainsKey($repoPath)) {
+              $url = $script:PageUrls[$repoPath]
+              if (-not $url) { $url = "https://pending.invalid/$($script:PagesByRepoPath[$repoPath].Slug)" }
+            } elseif ($repoPath.EndsWith('.md')) {
+              $url = "https://github.com/$repo/blob/$branch/$repoPath"
+            } else {
+              $url = "https://raw.githubusercontent.com/$repo/$branch/$repoPath"
+            }
+            "$prefix$url$anchor$suffix"
+          }
+
+          function Render-Page($Page) {
+            $script:CurrentDir = Split-Path -Parent $Page.Path
+            $evaluator = [Text.RegularExpressions.MatchEvaluator]{ param($match) Convert-Link $match }
+            [regex]::Replace($Page.Body, '(!?\[[^\]]*\]\()([^)\s]+)(\))', $evaluator)
+          }
+
+          $created = [Collections.Generic.List[string]]::new()
+          $updated = [Collections.Generic.List[string]]::new()
+          $unchanged = [Collections.Generic.List[string]]::new()
+
+          foreach ($page in $pages) {
+            $key = $page.Title.ToLowerInvariant()
+            if ($remote.ContainsKey($key)) { continue }
+            $result = Invoke-WikiApi POST $wikiApi @{ title = $page.Title; markdown_content = (Render-Page $page) }
+            $remote[$key] = $result
+            $pageUrls[$page.RepoPath] = Get-PageWebUrl $result.slug
+            $created.Add($page.Title)
+          }
+
+          $createdTitles = @{}
+          $created | ForEach-Object { $createdTitles[$_] = $true }
+
+          foreach ($page in $pages) {
+            $key = $page.Title.ToLowerInvariant()
+            $existing = $remote[$key]
+            $content = Render-Page $page
+            if ($existing.title -eq $page.Title -and $existing.markdown_content -eq $content) {
+              if (-not $createdTitles.ContainsKey($page.Title)) { $unchanged.Add($page.Title) }
+              continue
+            }
+            $result = Invoke-WikiApi POST $wikiApi @{ id = $existing.id; title = $page.Title; markdown_content = $content }
+            $remote[$key] = $result
+            $pageUrls[$page.RepoPath] = Get-PageWebUrl $result.slug
+            if (-not $createdTitles.ContainsKey($page.Title)) { $updated.Add($page.Title) }
+          }
+
+          if ($created.Count) { Write-Output 'Created:'; $created | ForEach-Object { Write-Output "  - $_" } }
+          if ($updated.Count) { Write-Output 'Updated:'; $updated | ForEach-Object { Write-Output "  - $_" } }
+          if ($unchanged.Count) { Write-Output 'Unchanged:'; $unchanged | ForEach-Object { Write-Output "  - $_" } }
+          if (-not $created.Count -and -not $updated.Count) { Write-Output 'Thunderstore wiki is up to date.' }
