@@ -18,11 +18,12 @@ on:
 
 jobs:
   build:
-    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && !contains(github.event.pull_request.labels.*.name, 'skip-release'))
     uses: ./.github/workflows/build-template.yml
     with:
       project-name: jcdcdev.Valheim.Signs
   release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && !contains(github.event.pull_request.labels.*.name, 'skip-release'))
     uses: ./.github/workflows/release-template.yml
     needs:
       - build
