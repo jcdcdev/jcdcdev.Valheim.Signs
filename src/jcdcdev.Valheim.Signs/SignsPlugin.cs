@@ -35,6 +35,7 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
     public ConfigEntry<int> ItemsMaxRadius = null!;
     public ConfigEntry<int> SmelterCacheExpireTime = null!;
     public ConfigEntry<int> SmelterRadius = null!;
+    public ConfigEntry<int> AnimalsMaxRadius = null!;
     public ConfigEntry<HoverHighlightMode> HoverMode = null!;
     private string DeathLeaderboardPath => $"{ConfigBasePath}death-leaderboard.json";
 
@@ -53,6 +54,7 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
 
         SmelterRadius = Config.Bind("Smelter", "Radius", 10, new ConfigDescription("The radius to search for smelters", null, adminOnly));
         SmelterCacheExpireTime = Config.Bind("Smelter", "CacheExpireTime", 30, new ConfigDescription("The time in seconds to cache smelter data on clients", null, adminOnly));
+        AnimalsMaxRadius = Config.Bind("Animals", "MaxRadius", 64, new ConfigDescription("The maximum radius animal signs can search", null, adminOnly));
         ItemsMaxRadius = Config.Bind("Items", "MaxRadius", 128, new ConfigDescription("The maximum radius users can configure to search for items", null, adminOnly));
         ItemsCacheExpireTime = Config.Bind("Items", "CacheExpireTime", 30, new ConfigDescription("The time in seconds to cache item counts on clients", null, adminOnly));
         DeathLeaderboardCacheExpireTime =
