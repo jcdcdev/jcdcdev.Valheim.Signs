@@ -24,8 +24,8 @@ public class AnimalLimitSign : SimpleSign, ISignHoverArea
     {
         var radius = ParseOptions(input, out var limit, out var species, out var edge);
         var center = GetSearchCenter(sign, edge, radius);
-        var animals = AnimalScanner.FindNearby(center, radius, species);
-        var count = animals.Count(x => x.IsTamed());
+        var animals = AnimalScanner.FindTamedNearby(center, radius, species);
+        var count = animals.Count;
         output = count > limit
             ? $"{count} / {limit}\n<color=\"red\">OVERCROWDED</color>"
             : $"{count} / {limit}";
