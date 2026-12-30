@@ -4,14 +4,57 @@ using System.Linq;
 using System.Text;
 using jcdcdev.Valheim.Core.Extensions;
 using jcdcdev.Valheim.Signs.Extensions;
+using UnityEngine;
 
 namespace jcdcdev.Valheim.Signs.Converters;
 
-public class ContainerContentSign : SimpleSign
+public class ContainerContentSign : SimpleSign, ISignHoverArea, ISignHoverTargets
 {
+    private readonly Dictionary<string, CachedTargets> _hoverTargetCache = new();
     protected override bool UseCache => true;
     protected override TimeSpan ExpireSignTextAfter => TimeSpan.FromSeconds(SignsPlugin.Instance.ItemsCacheExpireTime.Value);
     protected override string Tag => "items";
+
+    public bool TryGetHoverArea(Sign sign, string input, out Vector3 center, out float radius)
+    {
+        center = sign.transform.position;
+        radius = GetSearchRadius(input);
+        return radius >= 1;
+    }
+
+    public IEnumerable<Component> GetHoverTargets(Sign sign, string input)
+    {
+        var key = $"{sign.GetInstanceID()}:{input}";
+        if (_hoverTargetCache.TryGetValue(key, out var cached) && Time.time < cached.Expires)
+        {
+            return cached.Targets;
+        }
+
+        var searchRadius = GetSearchRadius(input);
+        var containers = GetContainers(sign.transform.position, searchRadius);
+        var targets = containers.Cast<Component>().ToList();
+        _hoverTargetCache[key] = new CachedTargets { Expires = Time.time + 1f, Targets = targets };
+        return targets;
+    }
+
+    private sealed class CachedTargets
+    {
+        public float Expires { get; set; }
+        public List<Component> Targets { get; set; } = new();
+    }
+
+    private int GetSearchRadius(string input)
+    {
+        foreach (var option in GetOptions(input))
+        {
+            if (int.TryParse(option, out var value))
+            {
+                return Math.Min(SignsPlugin.Instance.ItemsMaxRadius.Value, value);
+            }
+        }
+
+        return -1;
+    }
 
     protected override bool GetHoverText(Sign sign, string input, out string? output)
     {
