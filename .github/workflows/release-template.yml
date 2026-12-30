@@ -120,17 +120,28 @@ jobs:
 
           New-Item -Path $changelog_file -ItemType File -Force
 
-          $jq = "sort_by(.tag_name) | reverse | .[]"
-          $releases = gh api "repos/${{ env.REPO }}/releases" --jq "$jq" | ConvertFrom-Json
+          function Get-ReleaseVersion([string]$Tag) {
+            $version = ($Tag -replace '^v', '') -replace '-.*$', ''
+            if ($version -match '^\d+(\.\d+){1,2}$') { return [version]$version }
+            return [version]'0.0.0'
+          }
+          function Remove-ChangelogNoise([string]$Text) {
+            ($Text -split "`r?`n" | Where-Object {
+              $_ -notmatch '(?i)(docs:.*(?:screenshot|rename|README)|JotunnLib|line endings|dev harness|UK English)'
+            }) -join "`n"
+          }
 
-          $changelog="# Changelog`n${{ env.LATEST_CHANGELOG }}"
+          $releases = gh api "repos/${{ env.REPO }}/releases" --jq ".[]" | ConvertFrom-Json
+          $releases = $releases | Sort-Object { Get-ReleaseVersion $_.tag_name } -Descending
+
+          $latest = Remove-ChangelogNoise $env:LATEST_CHANGELOG
+          $changelog="# Changelog`n$latest"
           $releases | ForEach-Object {
             $release = $_
             if ($release.tag_name -eq ${{ env.MOD_VERSION }}) {
               return
             }
-            $body = $release.body
-            $body = $body -replace '\r\n', "`n"
+            $body = Remove-ChangelogNoise ($release.body -replace '\r\n', "`n")
             $releaseBody = "## $($release.tag_name)`n$body"
             write-host "$releaseBody"
             $changelog += "`n$releaseBody"
@@ -226,6 +237,19 @@ jobs:
           fi
           echo "file_id=$file_id" >> "$GITHUB_OUTPUT"
           echo "mod_id=$mod_id" >> "$GITHUB_OUTPUT"
+      - name: Prepare Nexus Mods changelog
+        id: nexus-changelog
+        shell: pwsh
+        env:
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+        run: |
+          $lines = $env:CHANGELOG -split "`r?`n" | Where-Object { $_ -notmatch '^\[!\[' } | ForEach-Object {
+            $line = $_ -replace '\[([^\]]+)\]\([^)]*\)', '$1'
+            $line = $line -replace '^#{1,6}\s*', ''
+            $line.TrimEnd()
+          }
+          $clean = ($lines -join "`n").Trim()
+          "changelog<<EOF`n$clean`nEOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
       - name: Upload to Nexus Mods
         if: steps.nexus.outputs.skip_upload != 'true'
         uses: Nexus-Mods/upload-action@v1.0.0-beta.11
@@ -239,14 +263,14 @@ jobs:
           category: main
           update_mod_version: true
           mod_id: ${{ steps.nexus.outputs.mod_id }}
-          changelog: ${{ steps.changelog.outputs.changelog }}
+          changelog: ${{ steps.nexus-changelog.outputs.changelog }}
       - name: Add Nexus Mods changelog
         if: steps.nexus.outputs.skip_upload == 'true'
         continue-on-error: true
         shell: bash
         env:
           NEXUS_API_KEY: ${{ secrets.NEXUS_MOD_KEY }}
-          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+          CHANGELOG: ${{ steps.nexus-changelog.outputs.changelog }}
         run: |
           payload=$(jq -n --arg version "${{ env.MOD_VERSION }}" --arg changelog "$CHANGELOG" '{version: $version, changelog: $changelog}')
           curl -fsSL -X POST -H "apikey: $NEXUS_API_KEY" -H "Content-Type: application/json" -d "$payload" "https://api.nexusmods.com/v3/mods/${{ steps.nexus.outputs.mod_id }}/changelogs"
