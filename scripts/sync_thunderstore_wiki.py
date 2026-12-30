@@ -44,19 +44,21 @@ def slugify(value: str) -> str:
     return re.sub(r"[-\s]+", "-", value).strip("-_")
 
 
+def load_markdown_page(path: Path, repo_root: Path, title_override: str | None = None) -> LocalPage:
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    match = re.search(r"^#[ \t]+(.+?)[ \t]*$", text, flags=re.MULTILINE)
+    if not match or text[: match.start()].strip():
+        raise SystemExit(f"{path} must start with an H1 page title")
+    title = title_override or match.group(1).strip()
+    body = text[match.end() :].lstrip("\n")
+    return LocalPage(path, repo_root, title, body)
+
+
 def load_local_pages(wiki_dir: Path, repo_root: Path) -> list[LocalPage]:
-    pages = []
+    pages = [load_markdown_page(repo_root / "README.md", repo_root, title_override="About")]
     for path in sorted(wiki_dir.glob("*.md")):
-        text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-        match = re.search(r"^#[ \t]+(.+?)[ \t]*$", text, flags=re.MULTILINE)
-        if not match or text[: match.start()].strip():
-            raise SystemExit(f"{path} must start with an H1 page title")
-        title = match.group(1).strip()
-        body = text[match.end() :].lstrip("\n")
-        pages.append(LocalPage(path, repo_root, title, body))
-    if not pages:
-        raise SystemExit(f"No markdown pages found in {wiki_dir}")
-    return pages
+        pages.append(load_markdown_page(path, repo_root))
+    return sorted(pages, key=lambda page: page.slug)
 
 
 def api_request(method: str, url: str, token: str | None, body: dict | None = None, allow_404: bool = False):
