@@ -30,6 +30,8 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 - [Placed Day](#placed-day)
 - [Smelter/Eitr Content](#smeltereitr-content)
 - [Storage Content](#storage-content)
+- [Animal Overcrowding](#animal-overcrowding)
+- [Taming Data](#taming-data)
 
 ### Online Count
 
@@ -287,10 +289,42 @@ Displays the contents of storage such as chests.
 | `t`             | Counts all items across all valid storage objects (supports name filters & search radius)                              | `{{items total}}`     | `COPPER: 10`                |
 | `search_radius` | The search radius for the sign to find storage objects<br/>Defaults to the nearest storage object if left blank or < 1 | `{{items iron 5}}`    | `IRON: 10`                  |
 | `item_name`     | Only displays the specified item name (supports multiple names)                                                        | `{{items wood iron}}` | `WOOD: 150` <br> `IRON: 20` |
+| `edge`          | Places the sign on the edge of the search radius so the area extends behind the sign<br/>Requires a search radius | `{{items 5 edge}}`    | `WOOD: 150`                 |
+
+### Animal Overcrowding
+
+Displays the number of tamed animals within a radius against a limit, useful for managing breeding pens. Shows a red `OVERCROWDED` warning when the count exceeds the limit.
+
+`{{animalLimit}}`
+
+![In game screenshot of the Animal Overcrowding sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/animal-overcrowding.png)
+
+| Option   | Description                                                        | Example                   | Example Output              |
+|----------|--------------------------------------------------------------------|---------------------------|-----------------------------|
+| `radius` | The search radius around the sign<br/>Defaults to 10              | `{{animalLimit 10 5}}`    | `6 / 5`<br/>`OVERCROWDED`   |
+| `limit`  | The maximum number of tamed animals<br/>Defaults to 4             | `{{animalLimit 10 5}}`    | `6 / 5`<br/>`OVERCROWDED`   |
+| `species` | Optional species filter, for example `boar` or `wolf`             | `{{animalLimit 10 5 boar}}` | `6 / 5`<br/>`OVERCROWDED` |
+| `edge`    | Places the sign on the edge of the radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{animalLimit 3 5 boar edge}}` | `2 / 5` |
+
+### Taming Data
+
+Displays taming information for the nearest animal, including its status, taming progress and time remaining.
+
+`{{taming}}`
+
+![In game screenshot of the Taming Data sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/taming.png)
+
+See [Taming Data](docs/taming-data.md) for screenshots with animals, status details and more examples.
+
+| Option   | Description                                                        | Example              | Example Output                     |
+|----------|--------------------------------------------------------------------|----------------------|------------------------------------|
+| `radius` | The search radius around the sign<br/>Defaults to 10              | `{{taming 10}}`      | `BOAR TAMING`<br/>`53% (14m 9s)` |
+| `species` | Optional species filter, for example `boar` or `wolf`             | `{{taming 10 wolf}}` | `WOLF`<br/>`TAMED`                 |
+| `edge`    | Places the sign on the edge of the search radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{taming 10 boar edge}}` | `BOAR TAMING`<br/>`53% (14m 9s)` |
 
 ## Hover highlights
 
-When hovering a supported sign, the mod can show a search radius ring and highlight the selected storage or smelter. Configure this in `BepInEx/config/jcdcdev.Valheim.Signs.cfg` under `[Hover]`.
+When hovering a supported sign, the mod can show a search radius ring and highlight the selected storage, smelter or animal. Configure this in `BepInEx/config/jcdcdev.Valheim.Signs.cfg` under `[Hover]`.
 
 | Mode | Description |
 |------|-------------|
