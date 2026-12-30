@@ -50,3 +50,5 @@ For a manual installation, see [Manual Installation](https://thunderstore.io/c/v
 ## Support
 
 Report issues or suggest new signs on [GitHub](https://github.com/jcdcdev/jcdcdev.Valheim.Signs/issues).
+
+You can also type `/suggest <what the sign should show>` in Valheim chat to open a pre-filled sign request on GitHub.

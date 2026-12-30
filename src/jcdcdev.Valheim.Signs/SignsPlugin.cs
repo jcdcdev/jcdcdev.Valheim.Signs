@@ -10,6 +10,7 @@ using BepInEx.Configuration;
 using jcdcdev.Valheim.Core;
 using jcdcdev.Valheim.Core.Extensions;
 using jcdcdev.Valheim.Core.RPC;
+using jcdcdev.Valheim.Signs.Commands;
 using jcdcdev.Valheim.Signs.Converters;
 using jcdcdev.Valheim.Signs.Extensions;
 using jcdcdev.Valheim.Signs.Models;
@@ -62,6 +63,7 @@ public class SignsPlugin : BasePlugin<SignsPlugin>
         HoverMode = Config.Bind("Hover", "Mode", HoverHighlightMode.Always,
             new ConfigDescription("When to show hover rings and target highlights: Always, Hammer or Off"));
         gameObject.AddComponent<HoverHammerDetector>();
+        CommandManager.Instance.AddConsoleCommand(new SuggestSignCommand());
         AddSigns();
         EnsureLeaderboardFileExists();
     }
