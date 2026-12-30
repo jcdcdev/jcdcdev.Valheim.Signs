@@ -14,6 +14,14 @@ Displays taming information for the nearest animal, including whether it is tame
 
 ![Taming Data sign with an untamed wolf highlighted](./taming-data-wolf.png)
 
+A hungry boar shows the `HUNGRY` status while keeping its taming progress:
+
+![Taming Data sign with a hungry boar highlighted](./taming-data-hungry.png)
+
+A frightened boar shows the `FRIGHTENED` status while taming is paused:
+
+![Taming Data sign with a frightened boar highlighted](./taming-data-frightened.png)
+
 ## Options
 
 | Option    | Description                                                    | Example              | Example Output                           |
