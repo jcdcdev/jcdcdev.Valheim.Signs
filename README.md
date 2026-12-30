@@ -4,7 +4,7 @@
 
 ![GitHub Release](https://img.shields.io/github/v/release/jcdcdev/jcdcdev.Valheim.Signs?label&color=3c4834) [![Thunderstore Release](https://img.shields.io/badge/Install-Thunderstore-375a7f)](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/) [![Nexus Mods Release](https://img.shields.io/badge/Install-Nexus%20Mods-b4762c)](https://www.nexusmods.com/valheim/mods/2881) [![Docs](https://img.shields.io/badge/Docs-Thunderstore%20Wiki-3c4834?logo=readthedocs&logoColor=white)](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/)
 
-Documentation for **jcdcdev.Valheim.Signs**, a BepInEx plugin for Valheim that lets you configure signs to display in-game information.
+A BepInEx plugin for Valheim that lets you configure signs to display in-game information.
 
 Simply place any sign and set the text to one of the following options, e.g `{{onlineCount}}`.
 
