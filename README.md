@@ -6,6 +6,8 @@
 
 A BepInEx plugin for Valheim that lets you configure signs to display in-game information.
 
+![Signs preview](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/signs-preview.gif)
+
 Simply place any sign and set the text to one of the following options, e.g `{{onlineCount}}`.
 
 ## Signs
