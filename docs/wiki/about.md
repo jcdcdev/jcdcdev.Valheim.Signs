@@ -35,19 +35,9 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 
 This mod **must** be installed on the server and all clients to work. Players will not be able to join the server/your game if they do not have the mod installed.
 
-_If you're using a mod installer, you can likely ignore this section._
+Install from the [Thunderstore package page](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/) with the [Thunderstore Mod Manager](https://thunderstore.io/) or another mod manager.
 
-### Install BepInEx
-
-- Download [BepInEx](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/)
-- Extract everything inside `BepInEx_Valheim` into your Valheim folder
-    - e.g `C:/<PathToYourSteamLibrary>/steamapps/common/Valheim`
-
-### Install jcdcdev.Valheim.Signs
-
-- Download the mod
-- Extract the ZIP
-- Place the `jcdcdev.Valheim.Signs` folder into `BepInEx/plugins` of your Valheim folder
+For a manual installation, see [Manual Installation](manual-installation.md).
 
 ## Support
 
