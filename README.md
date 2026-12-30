@@ -32,6 +32,7 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 - [Storage Content](#storage-content)
 - [Animal Overcrowding](#animal-overcrowding)
 - [Taming Data](#taming-data)
+- [Tamed Animals](#tamed-animals)
 
 ### Online Count
 
@@ -293,18 +294,20 @@ Displays the contents of storage such as chests.
 
 ### Animal Overcrowding
 
-Displays the number of tamed animals within a radius against a limit, useful for managing breeding pens. Shows a red `OVERCROWDED` warning when the count exceeds the limit.
+Displays the number of tamed animals within a radius against Valheim's breeding limit, useful for managing breeding pens. Shows a red `OVERCROWDED` warning when the count exceeds the limit.
 
 `{{animalLimit}}`
 
 ![In game screenshot of the Animal Overcrowding sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/animal-overcrowding.png)
 
-| Option   | Description                                                        | Example                   | Example Output              |
-|----------|--------------------------------------------------------------------|---------------------------|-----------------------------|
-| `radius` | The search radius around the sign<br/>Defaults to 10              | `{{animalLimit 10 5}}`    | `6 / 5`<br/>`OVERCROWDED`   |
-| `limit`  | The maximum number of tamed animals<br/>Defaults to 4             | `{{animalLimit 10 5}}`    | `6 / 5`<br/>`OVERCROWDED`   |
-| `species` | Optional species filter, for example `boar` or `wolf`             | `{{animalLimit 10 5 boar}}` | `6 / 5`<br/>`OVERCROWDED` |
-| `edge`    | Places the sign on the edge of the radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{animalLimit 3 5 boar edge}}` | `2 / 5` |
+| Option    | Description                                                                                                      | Example                         | Example Output              |
+|-----------|------------------------------------------------------------------------------------------------------------------|---------------------------------|-----------------------------|
+| `radius`  | The search radius around the sign<br/>Defaults to the species' Valheim breeding range (`m_totalCheckRange`)      | `{{animalLimit}}`               | `BOAR 8 / 5`<br/>`OVERCROWDED` |
+| `limit`   | The maximum number of tamed animals<br/>Defaults to the species' Valheim breeding cap (`m_maxCreatures`)         | `{{animalLimit boar}}`          | `8 / 5`<br/>`OVERCROWDED`   |
+| `species` | Optional species filter, for example `boar` or `wolf`                                                           | `{{animalLimit wolf}}`          | `1 / 4`                     |
+| `edge`    | Places the sign on the edge of the radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{animalLimit 3 5 boar edge}}` | `2 / 5`                     |
+
+Without `species`, each species is checked against its own breeding cap and range and the sign shows the worst species with its name. Providing `radius` or `limit` overrides Valheim's values.
 
 ### Taming Data
 
@@ -321,6 +324,23 @@ See [Taming Data](docs/taming-data.md) for screenshots with animals, status deta
 | `radius` | The search radius around the sign<br/>Defaults to 10              | `{{taming 10}}`      | `BOAR TAMING`<br/>`53% (14m 9s)` |
 | `species` | Optional species filter, for example `boar` or `wolf`             | `{{taming 10 wolf}}` | `WOLF`<br/>`TAMED`                 |
 | `edge`    | Places the sign on the edge of the search radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{taming 10 boar edge}}` | `BOAR TAMING`<br/>`53% (14m 9s)` |
+
+### Tamed Animals
+
+Displays the number of tamed animals within a radius. Use `offspring` to also show how many are offspring.
+
+`{{tamedAnimals}}`
+
+![In game screenshot of the Tamed Animals sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/tamed-animals.png)
+
+| Option      | Description                                                                       | Example                          | Example Output                         |
+|-------------|-----------------------------------------------------------------------------------|----------------------------------|----------------------------------------|
+| `radius`    | The search radius around the sign<br/>Defaults to 10                             | `{{tamedAnimals 10}}`            | `Tamed: 9`                             |
+| `species`   | Optional species filter, for example `boar` or `wolf`                            | `{{tamedAnimals 10 boar}}`       | `Tamed: 8`                             |
+| `offspring` | Adds an offspring count line                                                      | `{{tamedAnimals 10 boar offspring}}` | `Tamed: 8`<br/>`Offspring: 2`          |
+| `edge`      | Places the sign on the edge of the radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{tamedAnimals 10 boar edge}}` | `Tamed: 8` |
+
+Offspring are detected from each species' procreation offspring prefab, for example `Boar_piggy`, `Wolf_cub` and `Lox_Calf`.
 
 ## Hover highlights
 

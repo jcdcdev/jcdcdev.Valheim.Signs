@@ -33,6 +33,7 @@ When using `Hammer` mode, Valheim hides the normal sign hover text while the Ham
 | `{{smelterContent}}` | No | Yes, the nearest smelter within the smelter radius gets a gold ring and glow |
 | Other signs such as `{{onlineCount}}` | No | No |
 | `{{animalLimit 10 5}}` | Yes, a cyan ring around the sign | No |
+| `{{tamedAnimals 4 offspring}}` | Yes, a cyan ring around the sign | No |
 | `{{taming}}` | No | Yes, the nearest animal gets a gold ring and glow |
 
 ### Storage with radius
@@ -65,6 +66,12 @@ Signs such as `{{onlineCount}}` have nothing to highlight, so no hover visuals a
 
 ![Animal overcrowding sign with the cyan area ring](./hover-always-animal-limit.png)
 
+### Tamed animals
+
+`{{tamedAnimals 4 offspring}}` shows the cyan search area around the sign. The animals themselves are not highlighted.
+
+![Tamed animals sign with the cyan area ring](./hover-always-tamed-animals-all.png)
+
 ### Taming data
 
 `{{taming}}` highlights the nearest animal with a gold ring and glow. See [Taming Data](taming-data.md) for more screenshots with animals.
@@ -83,13 +90,13 @@ The examples below use `{{animalLimit 3 5 boar}}` and `{{animalLimit 3 5 boar ed
 
 ## Mode combinations
 
-| Mode and state | `{{items 3}}` | `{{items}}` | `{{smelterContent}}` | `{{animalLimit}}` | `{{taming}}` | Other signs |
-|----------------|---------------|-------------|----------------------|-------------------|--------------|-------------|
-| `Always`, hovering | Area ring and container highlights | Container highlight | Smelter highlight | Area ring | Animal highlight | None |
-| `Always`, not hovering | None | None | None | None | None | None |
-| `Hammer`, holding the Hammer and aiming at the sign | Area ring and container highlights | Container highlight | Smelter highlight | Area ring | Animal highlight | None |
-| `Hammer`, not holding the Hammer | None | None | None | None | None | None |
-| `Off` | None | None | None | None | None | None |
+| Mode and state | `{{items 3}}` | `{{items}}` | `{{smelterContent}}` | `{{animalLimit}}` | `{{tamedAnimals}}` | `{{taming}}` | Other signs |
+|----------------|---------------|-------------|----------------------|-------------------|--------------------|--------------|-------------|
+| `Always`, hovering | Area ring and container highlights | Container highlight | Smelter highlight | Area ring | Area ring | Animal highlight | None |
+| `Always`, not hovering | None | None | None | None | None | None | None |
+| `Hammer`, holding the Hammer and aiming at the sign | Area ring and container highlights | Container highlight | Smelter highlight | Area ring | Area ring | Animal highlight | None |
+| `Hammer`, not holding the Hammer | None | None | None | None | None | None | None |
+| `Off` | None | None | None | None | None | None | None |
 
 ### Always
 
