@@ -22,7 +22,7 @@ jobs:
       - name: Sync wiki pages
         shell: pwsh
         env:
-          THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          THUNDERSTORE_SESSION_TOKEN: ${{ secrets.THUNDERSTORE_SESSION_TOKEN }}
           THUNDERSTORE_NAMESPACE: ${{ vars.THUNDERSTORE_NAMESPACE }}
           THUNDERSTORE_PACKAGE: ${{ vars.THUNDERSTORE_PACKAGE }}
           THUNDERSTORE_COMMUNITY: ${{ vars.THUNDERSTORE_COMMUNITY }}
@@ -36,9 +36,9 @@ jobs:
           $community = $env:THUNDERSTORE_COMMUNITY
           $repo = $env:GITHUB_REPOSITORY
           $branch = $env:DEFAULT_BRANCH
-          $token = $env:THUNDERSTORE_TOKEN
+          $token = $env:THUNDERSTORE_SESSION_TOKEN -replace '^Session\s+', ''
           $required = @{
-            THUNDERSTORE_TOKEN = $token
+            THUNDERSTORE_SESSION_TOKEN = $token
             THUNDERSTORE_NAMESPACE = $namespace
             THUNDERSTORE_PACKAGE = $package
             THUNDERSTORE_COMMUNITY = $community
@@ -49,7 +49,7 @@ jobs:
           if ($missing) { throw "Missing required environment variables: $($missing -join ', ')" }
           $wikiApi = "$api/api/experimental/package/$namespace/$package/wiki/"
 
-          $headers = @{ Accept = 'application/json'; 'User-Agent' = 'jcdcdev-valheim-signs-wiki-sync'; Authorization = "Bearer $token" }
+          $headers = @{ Accept = 'application/json'; 'User-Agent' = 'jcdcdev-valheim-signs-wiki-sync'; Authorization = "Session $token" }
           $repoRoot = (Get-Location).Path
 
           function Get-Slug([string]$Text) {
