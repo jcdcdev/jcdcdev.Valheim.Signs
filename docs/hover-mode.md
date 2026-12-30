@@ -67,7 +67,7 @@ Signs such as `{{onlineCount}}` have nothing to highlight, so no hover visuals a
 
 ### Taming data
 
-`{{taming}}` highlights the nearest animal with a gold ring and glow.
+`{{taming}}` highlights the nearest animal with a gold ring and glow. See [Taming Data](taming-data.md) for more screenshots with animals.
 
 ![Taming data sign highlighting the nearest animal](./hover-always-taming.png)
 

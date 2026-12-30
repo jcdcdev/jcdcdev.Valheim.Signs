@@ -312,9 +312,11 @@ Displays taming information for the nearest animal, including its status, taming
 
 ![In game screenshot of the Taming Data sign](https://raw.githubusercontent.com/jcdcdev/jcdcdev.Valheim.Signs/main/docs/taming.png)
 
+See [Taming Data](docs/taming-data.md) for screenshots with animals, status details and more examples.
+
 | Option   | Description                                                        | Example              | Example Output                     |
 |----------|--------------------------------------------------------------------|----------------------|------------------------------------|
-| `radius` | The search radius around the sign<br/>Defaults to 10              | `{{taming 10}}`      | `BOAR ACCLIMATIZING`<br/>`53% (14m 9s)` |
+| `radius` | The search radius around the sign<br/>Defaults to 10              | `{{taming 10}}`      | `BOAR TAMING`<br/>`53% (14m 9s)` |
 | `species` | Optional species filter, for example `boar` or `wolf`             | `{{taming 10 wolf}}` | `WOLF`<br/>`TAMED`                 |
 
 ## Hover highlights
