@@ -23,18 +23,31 @@ jobs:
         shell: pwsh
         env:
           THUNDERSTORE_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
+          THUNDERSTORE_NAMESPACE: ${{ vars.THUNDERSTORE_NAMESPACE }}
+          THUNDERSTORE_PACKAGE: ${{ vars.THUNDERSTORE_PACKAGE }}
+          THUNDERSTORE_COMMUNITY: ${{ vars.THUNDERSTORE_COMMUNITY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           $ErrorActionPreference = 'Stop'
 
           $api = 'https://thunderstore.io'
-          $namespace = 'jcdcdev'
-          $package = 'Signs'
-          $community = 'valheim'
-          $repo = 'jcdcdev/jcdcdev.Valheim.Signs'
-          $branch = 'main'
+          $namespace = $env:THUNDERSTORE_NAMESPACE
+          $package = $env:THUNDERSTORE_PACKAGE
+          $community = $env:THUNDERSTORE_COMMUNITY
+          $repo = $env:GITHUB_REPOSITORY
+          $branch = $env:DEFAULT_BRANCH
           $token = $env:THUNDERSTORE_TOKEN
+          $required = @{
+            THUNDERSTORE_TOKEN = $token
+            THUNDERSTORE_NAMESPACE = $namespace
+            THUNDERSTORE_PACKAGE = $package
+            THUNDERSTORE_COMMUNITY = $community
+            GITHUB_REPOSITORY = $repo
+            DEFAULT_BRANCH = $branch
+          }
+          $missing = $required.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object Key
+          if ($missing) { throw "Missing required environment variables: $($missing -join ', ')" }
           $wikiApi = "$api/api/experimental/package/$namespace/$package/wiki/"
-          if (-not $token) { throw 'THUNDERSTORE_TOKEN is required to update the Thunderstore wiki' }
 
           $headers = @{ Accept = 'application/json'; 'User-Agent' = 'jcdcdev-valheim-signs-wiki-sync'; Authorization = "Bearer $token" }
           $repoRoot = (Get-Location).Path
