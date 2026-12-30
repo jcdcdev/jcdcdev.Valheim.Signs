@@ -1,0 +1,25 @@
+name: 📤 Create PRs
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Dry run: Run the workflow without creating a Pull Request"
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - dev
+  schedule:
+    - cron: "0 2 * * *"
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Pull Request
+        uses: jcdcdev/jcdcdev.GitHub.CreatePullRequest@v1
+        with:
+          source-branch: dev
+          target-branch: main
+          dry-run: ${{ contains(github.event.inputs.dry-run, 'true') }}
+          github-token: ${{ secrets.JCDC_BOT_TOKEN }}
