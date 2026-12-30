@@ -1,0 +1,41 @@
+name: "Sign request"
+description: "Suggest a new sign or option for an existing sign."
+labels: ["enhancement"]
+body:
+- type: markdown
+  attributes:
+    value: |
+      Thanks for taking the time to suggest a new sign! No coding knowledge is needed, a clear example is enough.
+- type: input
+  id: "sign-name"
+  attributes:
+    label: "Sign name or idea"
+    description: "What would you call the sign?"
+    placeholder: "e.g. Boss altar countdown"
+  validations:
+    required: true
+- type: textarea
+  id: "display"
+  attributes:
+    label: "What should the sign show?"
+    description: "Describe the information you want on the sign and when it should update."
+    placeholder: "e.g. The time until the nearest boss altar can be activated again."
+  validations:
+    required: true
+- type: textarea
+  id: "example"
+  attributes:
+    label: "Example text"
+    description: "Show roughly what the sign would display in game, including any options you would like."
+    placeholder: |
+      {{bossTimer}}
+      EIKTHYR: 2h 15m
+  validations:
+    required: false
+- type: textarea
+  id: "details"
+  attributes:
+    label: "Additional details"
+    description: "Add anything else that would help, such as where you would place the sign or how other signs handle a similar idea."
+  validations:
+    required: false

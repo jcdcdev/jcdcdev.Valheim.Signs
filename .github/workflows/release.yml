@@ -32,7 +32,7 @@ jobs:
     with:
       project-name: ${{ vars.THUNDERSTORE_PACKAGE }}
       project-namespace: ${{ vars.THUNDERSTORE_NAMESPACE }}
-      project-description: "Add information about your world to signs! Easy to configure and use."
+      project-description: "Live world information on signs: player count, time, health, skills, storage, smelter, taming and animal counts. Easy token syntax."
       project-url: "https://github.com/jcdcdev/jcdcdev.Valheim.Signs"
       project-community: ${{ vars.THUNDERSTORE_COMMUNITY }}
       project-categories: |

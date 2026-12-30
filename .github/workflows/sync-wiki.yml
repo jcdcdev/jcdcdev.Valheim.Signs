@@ -1,4 +1,4 @@
-name: '📚 Sync Thunderstore wiki'
+name: '📣 Sync docs and listings'
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
     paths:
       - 'README.md'
       - 'docs/wiki/**'
+      - 'docs/nexus-description.bbcode'
       - '.github/workflows/sync-wiki.yml'
   workflow_dispatch:
 
@@ -175,3 +176,38 @@ jobs:
           if ($updated.Count) { Write-Output 'Updated:'; $updated | ForEach-Object { Write-Output "  - $_" } }
           if ($unchanged.Count) { Write-Output 'Unchanged:'; $unchanged | ForEach-Object { Write-Output "  - $_" } }
           if (-not $created.Count -and -not $updated.Count) { Write-Output 'Thunderstore wiki is up to date.' }
+
+          $packageInfo = Invoke-WikiApi GET "$api/api/experimental/package/$namespace/$package/"
+          $latestVersion = $packageInfo.latest.version_number
+          $desiredReadme = [IO.File]::ReadAllText((Join-Path $repoRoot 'README.md')).Replace("`r`n", "`n").TrimEnd()
+          $readmeDownloadUrl = "$api/api/cyberstorm/package/$namespace/$package/v/$latestVersion/markdown/readme/download/"
+          $response = Invoke-WebRequest -Uri $readmeDownloadUrl -Headers $headers -SkipHttpErrorCheck
+          $currentReadme = if ($response.StatusCode -eq 200) { ([string]$response.Content).Replace("`r`n", "`n").TrimEnd() } else { $null }
+          if ($currentReadme -ne $desiredReadme) {
+            Invoke-WikiApi PATCH "$api/api/cyberstorm/package/$namespace/$package/v/$latestVersion/markdown/readme/update/" @{ content = $desiredReadme } | Out-Null
+            Write-Output "Updated Thunderstore README override for $latestVersion"
+          } else {
+            Write-Output "Thunderstore README override for $latestVersion is up to date."
+          }
+      - name: Sync Nexus Mods description
+        shell: bash
+        env:
+          NEXUS_API_KEY: ${{ secrets.NEXUS_MOD_KEY }}
+          NEXUS_MOD_ID: ${{ secrets.NEXUS_MOD_ID }}
+          NEXUS_API_BASE: https://api.nexusmods.com/v3
+          NEXUS_GAME: valheim
+        run: |
+          mod_uid=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "$NEXUS_API_BASE/games/$NEXUS_GAME/mods/$NEXUS_MOD_ID" | jq -r '.data.id // empty')
+          if [ -z "$mod_uid" ]; then
+            echo "Could not resolve Nexus Mods mod UID" >&2
+            exit 1
+          fi
+          current=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "$NEXUS_API_BASE/mods/$mod_uid" | jq -r '.data.description // ""' | tr -d '\r')
+          desired=$(tr -d '\r' < docs/nexus-description.bbcode)
+          if [ "$current" = "$desired" ]; then
+            echo "Nexus description is up to date."
+            exit 0
+          fi
+          jq -n --rawfile description docs/nexus-description.bbcode '{description: $description}' > /tmp/nexus-description.json
+          curl -fsSL -X PATCH -H "apikey: $NEXUS_API_KEY" -H "Content-Type: application/json" --data @/tmp/nexus-description.json "$NEXUS_API_BASE/mods/$mod_uid" > /dev/null
+          echo "Updated Nexus description for mod $mod_uid"
