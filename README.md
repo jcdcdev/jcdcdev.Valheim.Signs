@@ -12,30 +12,30 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 
 ## Signs
 
-- [Online Count](docs/wiki/online-count.md)
-- [Death Count](docs/wiki/death-count.md)
-- [Death Leaderboard](docs/wiki/death-leaderboard.md)
-- [Total Server Deaths](docs/wiki/total-server-deaths.md)
-- [Comfort](docs/wiki/comfort.md)
-- [Stamina](docs/wiki/stamina.md)
-- [Health](docs/wiki/health.md)
-- [Skills](docs/wiki/skills.md)
-- [Game Time](docs/wiki/game-time.md)
-- [Actual Time](docs/wiki/actual-time.md)
-- [Day Percentage](docs/wiki/day-percentage.md)
-- [Night Countdown](docs/wiki/night-countdown.md)
-- [Current Day](docs/wiki/current-day.md)
-- [Sign Age](docs/wiki/sign-age.md)
-- [Placed Day](docs/wiki/placed-day.md)
-- [Smelter/Eitr Content](docs/wiki/smeltereitr-content.md)
-- [Storage Content](docs/wiki/storage-content.md)
-- [Animal Overcrowding](docs/wiki/animal-overcrowding.md)
-- [Taming Data](docs/wiki/taming-data.md)
-- [Tamed Animals](docs/wiki/tamed-animals.md)
+- [Online Count](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7353-online-count/)
+- [Death Count](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7346-death-count/)
+- [Death Leaderboard](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7347-death-leaderboard/)
+- [Total Server Deaths](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7362-total-server-deaths/)
+- [Comfort](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7343-comfort/)
+- [Stamina](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7358-stamina/)
+- [Health](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7349-health/)
+- [Skills](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7356-skills/)
+- [Game Time](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7348-game-time/)
+- [Actual Time](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7341-actual-time/)
+- [Day Percentage](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7345-day-percentage/)
+- [Night Countdown](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7352-night-countdown/)
+- [Current Day](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7344-current-day/)
+- [Sign Age](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7355-sign-age/)
+- [Placed Day](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7354-placed-day/)
+- [Smelter/Eitr Content](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7357-smeltereitr-content/)
+- [Storage Content](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7359-storage-content/)
+- [Animal Overcrowding](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7342-animal-overcrowding/)
+- [Taming Data](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7361-taming-data/)
+- [Tamed Animals](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7360-tamed-animals/)
 
 ## Guides
 
-- [Hover Mode](docs/wiki/hover-mode.md): search area rings and target highlights for supported signs
+- [Hover Mode](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7350-hover-mode/): search area rings and target highlights for supported signs
 
 ## Installation
 
@@ -43,7 +43,7 @@ This mod **must** be installed on the server and all clients to work. Players wi
 
 Install from the [Thunderstore package page](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/) with the [Thunderstore Mod Manager](https://thunderstore.io/) or another mod manager.
 
-For a manual installation, see [Manual Installation](docs/wiki/manual-installation.md).
+For a manual installation, see [Manual Installation](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7351-manual-installation/).
 
 ## Support
 
