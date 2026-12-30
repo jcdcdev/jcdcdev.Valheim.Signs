@@ -203,7 +203,7 @@ jobs:
             exit 1
           fi
           current=$(curl -fsSL -H "apikey: $NEXUS_API_KEY" "$NEXUS_API_BASE/mods/$mod_uid" | jq -r '.data.description // ""' | tr -d '\r')
-          desired=$(tr -d '\r' < docs/nexus-description.bbcode)
+          desired=$(jq -Rrs 'rtrimstr("\n") | split("\n") | join("\n<br />") + "\n<br />"' docs/nexus-description.bbcode | tr -d '\r')
           if [ "$current" = "$desired" ]; then
             echo "Nexus description is up to date."
             exit 0

@@ -36,6 +36,8 @@ Simply place any sign and set the text to one of the following options, e.g `{{o
 ## Guides
 
 - [Hover Mode](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7350-hover-mode/): search area rings and target highlights for supported signs
+- [Server FAQ](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7363-server-faq/): common questions from server owners and players
+- [Showcase](https://thunderstore.io/c/valheim/p/jcdcdev/Signs/wiki/7364-showcase/): screenshots and examples of signs in use
 
 ## Installation
 
