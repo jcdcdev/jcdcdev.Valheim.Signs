@@ -17,8 +17,9 @@ public class ContainerContentSign : SimpleSign, ISignHoverArea, ISignHoverTarget
 
     public bool TryGetHoverArea(Sign sign, string input, out Vector3 center, out float radius)
     {
-        center = sign.transform.position;
-        radius = GetSearchRadius(input);
+        var searchRadius = GetSearchRadius(input, out var edge);
+        center = GetSearchCenter(sign, edge, searchRadius);
+        radius = searchRadius;
         return radius >= 1;
     }
 
@@ -30,8 +31,9 @@ public class ContainerContentSign : SimpleSign, ISignHoverArea, ISignHoverTarget
             return cached.Targets;
         }
 
-        var searchRadius = GetSearchRadius(input);
-        var containers = GetContainers(sign.transform.position, searchRadius);
+        var searchRadius = GetSearchRadius(input, out var edge);
+        var center = GetSearchCenter(sign, edge, searchRadius);
+        var containers = GetContainers(center, searchRadius);
         var targets = containers.Cast<Component>().ToList();
         _hoverTargetCache[key] = new CachedTargets { Expires = Time.time + 1f, Targets = targets };
         return targets;
@@ -43,17 +45,31 @@ public class ContainerContentSign : SimpleSign, ISignHoverArea, ISignHoverTarget
         public List<Component> Targets { get; set; } = new();
     }
 
-    private int GetSearchRadius(string input)
+    private int GetSearchRadius(string input, out bool edge)
     {
+        edge = false;
+        var radius = -1;
         foreach (var option in GetOptions(input))
         {
+            if (option == "edge")
+            {
+                edge = true;
+                continue;
+            }
+
+            if (option == "center" || option == "centre")
+            {
+                edge = false;
+                continue;
+            }
+
             if (int.TryParse(option, out var value))
             {
-                return Math.Min(SignsPlugin.Instance.ItemsMaxRadius.Value, value);
+                radius = Math.Min(SignsPlugin.Instance.ItemsMaxRadius.Value, value);
             }
         }
 
-        return -1;
+        return radius;
     }
 
     protected override bool GetHoverText(Sign sign, string input, out string? output)
@@ -71,6 +87,9 @@ public class ContainerContentSign : SimpleSign, ISignHoverArea, ISignHoverTarget
         var withTotal = false;
 
         var options = GetOptions(input);
+        var edge = options.Remove("edge");
+        options.Remove("center");
+        options.Remove("centre");
 
         if (options.Contains("t"))
         {
@@ -106,7 +125,8 @@ public class ContainerContentSign : SimpleSign, ISignHoverArea, ISignHoverTarget
             itemNames.Add(option);
         }
 
-        var results = GetContainers(sign.transform.position, searchRadius);
+        var searchCenter = GetSearchCenter(sign, edge && searchRadius >= 1, Math.Max(searchRadius, 0));
+        var results = GetContainers(searchCenter, searchRadius);
         if (!results.Any())
         {
             var distance = searchRadius < 1 ? "" : $" within {searchRadius} blocks";

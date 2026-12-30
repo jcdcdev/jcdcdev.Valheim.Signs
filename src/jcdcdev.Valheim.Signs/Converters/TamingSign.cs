@@ -33,14 +33,16 @@ public class TamingSign : SimpleSign, ISignHoverTargets
 
     private Tameable? FindTarget(Sign sign, string input)
     {
-        var radius = ParseOptions(input, out var species);
-        return AnimalScanner.FindNearby(sign.transform.position, radius, species).FirstOrDefault();
+        var radius = ParseOptions(input, out var species, out var edge);
+        var center = GetSearchCenter(sign, edge, radius);
+        return AnimalScanner.FindNearby(center, radius, species).FirstOrDefault();
     }
 
     protected override bool GetText(Sign sign, string input, out string? output)
     {
-        var radius = ParseOptions(input, out var species);
-        var tameable = AnimalScanner.FindNearby(sign.transform.position, radius, species).FirstOrDefault();
+        var radius = ParseOptions(input, out var species, out var edge);
+        var center = GetSearchCenter(sign, edge, radius);
+        var tameable = AnimalScanner.FindNearby(center, radius, species).FirstOrDefault();
         if (tameable == null)
         {
             output = Constants.ErrorMessage($"No animal found within {radius} blocks");
@@ -75,13 +77,26 @@ public class TamingSign : SimpleSign, ISignHoverTargets
         return true;
     }
 
-    private int ParseOptions(string input, out List<string> species)
+    private int ParseOptions(string input, out List<string> species, out bool edge)
     {
         var radius = AnimalScanner.ClampRadius(DefaultRadius);
         species = new List<string>();
+        edge = false;
         var parsedRadius = false;
         foreach (var option in GetOptions(input))
         {
+            if (option == "edge")
+            {
+                edge = true;
+                continue;
+            }
+
+            if (option == "center" || option == "centre")
+            {
+                edge = false;
+                continue;
+            }
+
             if (!parsedRadius && int.TryParse(option, out var value))
             {
                 radius = AnimalScanner.ClampRadius(value);

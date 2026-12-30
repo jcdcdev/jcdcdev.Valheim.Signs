@@ -71,6 +71,16 @@ Signs such as `{{onlineCount}}` have nothing to highlight, so no hover visuals a
 
 ![Taming data sign highlighting the nearest animal](./hover-always-taming.png)
 
+## Centre and edge radius
+
+By default the search radius is centred on the sign. Add `edge` to place the sign on the edge of the radius instead, so the circle extends behind the sign. This is useful when the sign is mounted on the outside wall of a pen.
+
+The examples below use `{{animalLimit 3 5 boar}}` and `{{animalLimit 3 5 boar edge}}` with three boars in front of the sign and two behind it.
+
+![Radius centred on the sign, counting three boars](./hover-radius-center.png)
+
+![Radius starting at the sign and extending behind it, counting two boars](./hover-radius-edge.png)
+
 ## Mode combinations
 
 | Mode and state | `{{items 3}}` | `{{items}}` | `{{smelterContent}}` | `{{animalLimit}}` | `{{taming}}` | Other signs |

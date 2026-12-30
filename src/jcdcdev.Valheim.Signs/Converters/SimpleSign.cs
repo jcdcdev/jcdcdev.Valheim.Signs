@@ -82,6 +82,24 @@ public abstract class SimpleSign : IAmADynamicSign
         }
     }
 
+    protected static Vector3 GetSearchCenter(Sign sign, bool edge, float radius)
+    {
+        if (!edge || radius <= 0f)
+        {
+            return sign.transform.position;
+        }
+
+        var direction = sign.transform.forward;
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            return sign.transform.position;
+        }
+
+        direction.Normalize();
+        return sign.transform.position - direction * radius;
+    }
+
     protected List<string> GetOptions(string input, bool skipFirst = true)
     {
         var options = input

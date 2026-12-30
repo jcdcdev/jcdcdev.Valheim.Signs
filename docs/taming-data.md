@@ -28,8 +28,11 @@ A frightened boar shows the `FRIGHTENED` status. Taming is paused, so progress a
 |-----------|----------------------------------------------------------------|----------------------|------------------------------------------|
 | `radius`  | The search radius around the sign<br/>Defaults to 10          | `{{taming 10}}`      | `BOAR TAMING`<br/>`53% (14m 9s)`         |
 | `species` | Optional species filter, for example `boar` or `wolf`         | `{{taming 10 wolf}}` | `WOLF TAMING`<br/>`37% (18m 48s)`        |
+| `edge`    | Places the sign on the edge of the search radius so the area extends behind the sign<br/>Defaults to centred on the sign | `{{taming 10 boar edge}}` | `BOAR TAMING`<br/>`53% (14m 9s)` |
 
 Progress percentage and time remaining are only shown while the animal is actively `TAMING`. Paused states such as `HUNGRY` and `FRIGHTENED` show just the animal and status.
+
+Use `edge` to move the search area behind the sign. This is useful when the sign is mounted on the outside wall of a pen.
 
 The maximum search radius is controlled by `[Animals] MaxRadius` in the config file and defaults to 64.
 
