@@ -14,11 +14,11 @@ Displays taming information for the nearest animal, including whether it is tame
 
 ![Taming Data sign with an untamed wolf highlighted](./taming-data-wolf.png)
 
-A hungry boar shows the `HUNGRY` status while keeping its taming progress:
+A hungry boar shows the `HUNGRY` status. Taming is paused, so progress and the timer are not shown:
 
 ![Taming Data sign with a hungry boar highlighted](./taming-data-hungry.png)
 
-A frightened boar shows the `FRIGHTENED` status while taming is paused:
+A frightened boar shows the `FRIGHTENED` status. Taming is paused, so progress and the timer are not shown:
 
 ![Taming Data sign with a frightened boar highlighted](./taming-data-frightened.png)
 
@@ -29,6 +29,8 @@ A frightened boar shows the `FRIGHTENED` status while taming is paused:
 | `radius`  | The search radius around the sign<br/>Defaults to 10          | `{{taming 10}}`      | `BOAR TAMING`<br/>`53% (14m 9s)`         |
 | `species` | Optional species filter, for example `boar` or `wolf`         | `{{taming 10 wolf}}` | `WOLF TAMING`<br/>`37% (18m 48s)`        |
 
+Progress percentage and time remaining are only shown while the animal is actively `TAMING`. Paused states such as `HUNGRY` and `FRIGHTENED` show just the animal and status.
+
 The maximum search radius is controlled by `[Animals] MaxRadius` in the config file and defaults to 64.
 
 ## Statuses
@@ -37,8 +39,8 @@ The sign uses the following statuses:
 
 - `TAMING`: the animal is being tamed, with progress percentage and time remaining
 - `TAMED`: the animal is fully tamed
-- `HUNGRY`: the animal needs food to continue taming
-- `FRIGHTENED`: the animal is alerted and taming is paused
+- `HUNGRY`: the animal needs food to continue taming; progress and time are hidden
+- `FRIGHTENED`: the animal is alerted and taming is paused; progress and time are hidden
 
 Valheim's own hover text calls the in-progress state "Acclimatizing", but the sign uses "Taming" to match the sign name.
 

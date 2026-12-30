@@ -55,12 +55,17 @@ public class TamingSign : SimpleSign, ISignHoverTargets
         }
 
         var zdo = tameable.GetComponent<ZNetView>()?.GetZDO();
+        var statusKey = tameable.GetStatusString();
+        if (statusKey != "$hud_tameinprogress")
+        {
+            output = $"{name} {Localization.instance.Localize(statusKey).Trim()}";
+            return true;
+        }
+
         var remaining = zdo != null ? zdo.GetFloat(ZDOVars.s_tameTimeLeft, tameable.m_tamingTime) : tameable.m_tamingTime;
         var total = Mathf.Max(0.01f, tameable.m_tamingTime);
         var progress = Mathf.RoundToInt(Mathf.Clamp01(1f - remaining / total) * 100f);
-        var statusKey = tameable.GetStatusString();
-        var status = statusKey == "$hud_tameinprogress" ? "Taming" : Localization.instance.Localize(statusKey).Trim();
-        output = $"{name} {status}\n{progress}% ({FormatDuration(remaining)})";
+        output = $"{name} Taming\n{progress}% ({FormatDuration(remaining)})";
         return true;
     }
 
