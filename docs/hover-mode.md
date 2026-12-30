@@ -70,7 +70,7 @@ Signs such as `{{onlineCount}}` have nothing to highlight, so no hover visuals a
 
 `{{tamedAnimals 4 offspring}}` shows the cyan search area around the sign. The animals themselves are not highlighted.
 
-![Tamed animals sign with the cyan area ring](./hover-always-tamed-animals.png)
+![Tamed animals sign with the cyan area ring](./hover-always-tamed-animals-all.png)
 
 ### Taming data
 
