@@ -48,7 +48,7 @@ jobs:
         id: changelog
         uses: jcdcdev/jcdcdev.Github.GenerateChangelog@v1
         with:
-          version: ${{ steps.gitversion.outputs.SemVer }}
+          version: ${{ steps.gitversion.outputs.MajorMinorPatch }}
           head-ref: dev
           base-ref: main
           github-token: ${{ secrets.JCDC_BOT_TOKEN }}
@@ -60,7 +60,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.JCDC_BOT_TOKEN }}
-          TITLE: ${{ steps.gitversion.outputs.SemVer }}
+          TITLE: ${{ steps.gitversion.outputs.MajorMinorPatch }}
           CHANGELOG: ${{ steps.changelog.outputs.changelog }}
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
@@ -76,11 +76,15 @@ jobs:
             printf 'Title: %s\n%s\n' "$TITLE" "$body"
             exit 0
           fi
-          number=$(gh pr list --base main --head dev --state open --json number --jq '.[0].number')
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          headers=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          number=$(curl -fsSL "${headers[@]}" "$api/pulls?state=open&base=main&head=$GITHUB_REPOSITORY_OWNER:dev" | jq -r '.[0].number // empty')
           if [ -n "$number" ]; then
-            gh pr edit "$number" --title "$TITLE" --body "$body"
+            payload=$(jq -n --arg title "$TITLE" --arg body "$body" '{title: $title, body: $body}')
+            curl -fsSL -X PATCH "${headers[@]}" -H "Content-Type: application/json" -d "$payload" "$api/pulls/$number" > /dev/null
             echo "Updated pull request #$number"
           else
-            gh pr create --base main --head dev --title "$TITLE" --body "$body"
+            payload=$(jq -n --arg title "$TITLE" --arg body "$body" '{title: $title, body: $body, head: "dev", base: "main"}')
+            curl -fsSL -X POST "${headers[@]}" -H "Content-Type: application/json" -d "$payload" "$api/pulls" > /dev/null
             echo "Created pull request"
           fi
