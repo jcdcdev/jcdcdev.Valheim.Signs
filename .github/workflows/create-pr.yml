@@ -16,10 +16,75 @@ jobs:
   create-pr:
     runs-on: ubuntu-latest
     steps:
-      - name: Create Pull Request
-        uses: jcdcdev/jcdcdev.GitHub.CreatePullRequest@v1
+      - uses: actions/checkout@v4
         with:
-          source-branch: dev
-          target-branch: main
-          dry-run: ${{ contains(github.event.inputs.dry-run, 'true') }}
+          fetch-depth: 0
+          ref: dev
+      - name: Check for changes
+        id: changes
+        shell: bash
+        run: |
+          git fetch origin main
+          if git diff --quiet origin/main...HEAD; then
+            echo "No changes between main and dev"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install GitVersion
+        if: steps.changes.outputs.changed == 'true'
+        uses: gittools/actions/gitversion/setup@v4.2.0
+        with:
+          versionSpec: "6.4.x"
+      - name: Determine Version
+        if: steps.changes.outputs.changed == 'true'
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v4.2.0
+        with:
+          configFilePath: GitVersion.yml
+          disableNormalization: true
+      - name: Generate changelog
+        if: steps.changes.outputs.changed == 'true'
+        id: changelog
+        uses: jcdcdev/jcdcdev.Github.GenerateChangelog@v1
+        with:
+          version: ${{ steps.gitversion.outputs.MajorMinorPatch }}
+          head-ref: dev
+          base-ref: main
           github-token: ${{ secrets.JCDC_BOT_TOKEN }}
+          include-version-as-heading: true
+          include-compare-link: false
+          include-links: true
+      - name: Create or update pull request
+        if: steps.changes.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.JCDC_BOT_TOKEN }}
+          TITLE: ${{ steps.gitversion.outputs.MajorMinorPatch }}
+          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          diff_files=$(git diff --name-status origin/main...HEAD | awk '{
+            if ($1 == "A") print "+ " $2;
+            else if ($1 == "D") print "- " $2;
+            else print "~ " $2
+          }')
+          diff_text=$(printf '### Files Changed\n```diff\n%s\n```' "$diff_files")
+          body=$(printf '%s\n%s' "$CHANGELOG" "$diff_text")
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: would create or update PR to main"
+            printf 'Title: %s\n%s\n' "$TITLE" "$body"
+            exit 0
+          fi
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          headers=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          number=$(curl -fsSL "${headers[@]}" "$api/pulls?state=open&base=main&head=$GITHUB_REPOSITORY_OWNER:dev" | jq -r '.[0].number // empty')
+          if [ -n "$number" ]; then
+            payload=$(jq -n --arg title "$TITLE" --arg body "$body" '{title: $title, body: $body}')
+            curl -fsSL -X PATCH "${headers[@]}" -H "Content-Type: application/json" -d "$payload" "$api/pulls/$number" > /dev/null
+            echo "Updated pull request #$number"
+          else
+            payload=$(jq -n --arg title "$TITLE" --arg body "$body" '{title: $title, body: $body, head: "dev", base: "main"}')
+            curl -fsSL -X POST "${headers[@]}" -H "Content-Type: application/json" -d "$payload" "$api/pulls" > /dev/null
+            echo "Created pull request"
+          fi
